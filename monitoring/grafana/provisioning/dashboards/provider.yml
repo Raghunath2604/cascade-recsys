@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: cascade-recsys
+    orgId: 1
+    folder: Cascade RecSys
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards

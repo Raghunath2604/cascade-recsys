@@ -1,0 +1,32 @@
+{
+  "mode": "http",
+  "concurrency": 16,
+  "index_backend": "qdrant",
+  "cache_backend": "redis",
+  "bandit_backend": "redis",
+  "retriever": "two_tower",
+  "ranker": "lightgbm",
+  "uncached": {
+    "n": 2000,
+    "p50_ms": 395.88370000001305,
+    "p95_ms": 858.3080599995355,
+    "p99_ms": 1291.7091170000547,
+    "mean_ms": 432.78314869998627,
+    "qps": 36.360873928877766
+  },
+  "cached": {
+    "n": 2000,
+    "p50_ms": 143.5893500001839,
+    "p95_ms": 371.16953499985357,
+    "p99_ms": 520.5626210000537,
+    "mean_ms": 170.4734486500033,
+    "qps": 91.2840846841891
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel"
+  },
+  "requests": 2000
+}

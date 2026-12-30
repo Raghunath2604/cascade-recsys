@@ -1,0 +1,33 @@
+{
+  "mode": "inprocess",
+  "index_backend": "numpy",
+  "cache_backend": "memory",
+  "uncached": {
+    "n": 2000,
+    "p50_ms": 3.3045,
+    "p95_ms": 4.1101,
+    "p99_ms": 4.5081299999999995,
+    "mean_ms": 3.3946565,
+    "qps": 292.99619103897686,
+    "breakdown_mean_ms": {
+      "retrieval_ms": 2.390116,
+      "rank_ms": 0.653188,
+      "bandit_ms": 0.32223900000000005
+    }
+  },
+  "cached": {
+    "n": 2000,
+    "p50_ms": 0.205,
+    "p95_ms": 0.426,
+    "p99_ms": 0.54606,
+    "mean_ms": 0.24000150000000003,
+    "qps": 4027.895342252409
+  },
+  "hardware": {
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 1,
+    "processor": "x86_64"
+  },
+  "requests": 2000
+}

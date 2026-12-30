@@ -1,0 +1,56 @@
+{
+  "n_control": 4013,
+  "n_treatment": 3987,
+  "mean_control": 0.001976077747321206,
+  "mean_treatment": 0.003744670178078756,
+  "theta": 0.13701832089660249,
+  "corr_y_x": 0.09972268791972877,
+  "variance_reduction": 0.009944614485935532,
+  "naive": {
+    "diff": 0.0017685924307575501,
+    "se": 0.0001546289584922862,
+    "t": 11.437653386547113,
+    "dof": 6370.828878881683,
+    "p": 5.312341096859872e-30,
+    "ci_low": 0.001465467652038831,
+    "ci_high": 0.0020717172094762695,
+    "rel_lift": 0.8950014406847477,
+    "rel_ci_low": 0.741604248125073,
+    "rel_ci_high": 1.0483986332444224,
+    "significant": true
+  },
+  "cuped": {
+    "diff": 0.0017910598190561066,
+    "se": 0.00015382063349467703,
+    "t": 11.643820327382063,
+    "dof": 6291.403243545721,
+    "p": 5.123150499674078e-31,
+    "ci_low": 0.0014895189059001457,
+    "ci_high": 0.0020926007322120675,
+    "rel_lift": 0.9063711291137649,
+    "rel_ci_low": 0.7537754564157989,
+    "rel_ci_high": 1.058966801811731,
+    "significant": true
+  },
+  "power": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "mde_naive": 0.0004335576871708849,
+    "mde_cuped": 0.00043128041664055114,
+    "n_per_arm_for_observed_effect_naive": 239.59871989565545,
+    "n_per_arm_for_observed_effect_cuped": 231.17748276192958
+  },
+  "srm_p": 0.7712893098399607,
+  "aa_test": {
+    "iterations": 500,
+    "alpha": 0.05,
+    "false_positive_rate_naive": 0.054,
+    "false_positive_rate_cuped": 0.05
+  },
+  "baseline": "popularity",
+  "covariate": "pre_ctr",
+  "sessions": 10,
+  "k": 10,
+  "pooled_ctr_control": 0.001976077747321206,
+  "pooled_ctr_treatment": 0.003744670178078756
+}

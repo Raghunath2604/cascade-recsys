@@ -1,0 +1,24 @@
+{
+  "events": 1702586,
+  "users": 405967,
+  "items": 165492,
+  "days": 138.0,
+  "event_mix": {
+    "view": 1620576,
+    "addtocart": 62579,
+    "transaction": 19431
+  },
+  "items_with_category": 0.8459623425905783,
+  "items_with_price": 0.8343001474391512,
+  "window_events": {
+    "tower": 1083826,
+    "ranker": 327602,
+    "test": 291158
+  },
+  "window_users": {
+    "tower": 266804,
+    "ranker": 96745,
+    "test": 86826
+  },
+  "sparsity": 0.9999834109136626
+}

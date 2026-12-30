@@ -1,0 +1,21 @@
+{
+  "dataset": {
+    "users": 18403,
+    "rows": 1840300,
+    "positive_rate": 0.0005243710264630767,
+    "candidate_recall": 0.024774080920106797
+  },
+  "val_ndcg@10_retrieval_order": 0.12907239462800332,
+  "val_ndcg@10_ranker": 0.35428790537016097,
+  "val_groups_with_positive": 105,
+  "note": "conditional on >=1 retrieved positive and based on few groups: noisy; use evaluation/ablation for the out-of-time comparison",
+  "feature_importance": {},
+  "meta": {
+    "version": "20261128040006",
+    "retrieval_type": "svd",
+    "ranker_type": "sklearn",
+    "T1": 1437775914426,
+    "T2": 1440160551107,
+    "dataset": "retailrocket"
+  }
+}

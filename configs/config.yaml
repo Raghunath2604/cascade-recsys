@@ -1,0 +1,139 @@
+# Two-Stage Recommender - single source of truth for all hyperparameters and paths.
+# Override from the CLI:  python -m src.cli all --set data.source=synthetic --set two_tower.epochs=2
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+  reports_dir: reports
+
+data:
+  source: retailrocket            # retailrocket | synthetic
+  kaggle_dataset: retailrocket/ecommerce-dataset
+  price_property: "790"           # RetailRocket's anonymised property id for price
+  max_events_per_user: 1500       # drop bot-like visitors
+  min_user_events: 2
+  price_bins: 10
+  history_len: 20                 # items fed to the user tower
+  split:                          # chronological windows by time span
+    tower_frac: 0.60              # [t_min, T1)  two-tower / SVD training
+    ranker_frac: 0.20             # [T1, T2)     ranker labels (candidates come from the T1 tower)
+                                  # [T2, t_max]  test window: offline eval + A/B simulation ground truth
+  synthetic:
+    n_users: 4000
+    n_items: 3000
+    n_categories: 30
+    days: 60
+    new_item_frac: 0.25
+
+labels:                           # graded relevance for ranker labels and click simulation
+  view: 1
+  addtocart: 2
+  transaction: 3
+
+features:
+  cold_item_max_events: 5         # item is "cold" if it has <= this many events before the cutoff
+  affinity_len: 50                # recent events used for user-category affinity
+  recent_events: 50               # per-user events kept in the feature store
+
+retrieval:
+  type: two_tower                 # two_tower | svd   (svd = dependency-light mode, no PyTorch)
+  top_k: 100
+  exclude_seen: true
+  offline_backend: numpy          # exact search, used for training/eval
+  serving_backend: qdrant         # qdrant | numpy
+  qdrant:
+    mode: local                   # local = on-disk, no server needed | server = Docker/remote
+    path: artifacts/qdrant_local
+    url: http://localhost:6333    # used when mode=server or when env QDRANT_URL is set
+    collection_prefix: items
+    hnsw_m: 16
+    hnsw_ef_construct: 128
+    hnsw_ef: 128
+
+two_tower:
+  dim: 64
+  epochs: 4
+  batch_size: 1024
+  lr: 0.001
+  temperature: 0.05
+  id_dim: 64
+  cat_dim: 16
+  price_dim: 8
+  hidden: 256
+  id_dropout: 0.25                # lets content features carry cold items
+  history_decay: 0.85             # recency weighting of the history
+  extra_negatives: 512            # uniform negatives per batch (hardest are kept)
+  hard_k: 32
+  val_frac: 0.10
+  val_users: 3000
+  patience: 1
+  max_examples: 2000000
+  device: auto
+
+svd:
+  n_components: 64
+
+ranker:
+  type: lightgbm                  # lightgbm | sklearn (fallback)
+  max_users: 20000
+  val_user_frac: 0.15
+  n_estimators: 400
+  learning_rate: 0.05
+  num_leaves: 31
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  early_stopping_rounds: 30
+
+bandit:                           # Thompson Sampling (Beta-Bernoulli) with a category-level prior
+  enabled: true
+  n_explore: 2
+  explore_positions: [3, 7]
+  pool_size: 100
+  min_impressions: 50             # items below this many impressions are still "uncertain"
+  prior_strength: 20.0            # kappa: pseudo-impressions behind the category-level prior
+  cat_shrinkage: 200.0            # pseudo-impressions shrinking a category's CTR toward the global CTR
+  default_prior: [1.0, 99.0]      # Beta(a0, b0) for the global CTR: mean 1%, a realistic CTR scale
+  state_path: artifacts/bandit_state.json   # loaded on API start, saved on shutdown
+  state_backend: memory           # memory | redis (set env BANDIT_BACKEND=redis for multi-worker sharing)
+  redis_prefix: bandit:v1
+
+cache:
+  backend: redis                  # redis | memory | none
+  url: redis://localhost:6379/0
+  ttl_seconds: 300
+  max_items: 50000                # memory backend only
+
+serving:
+  k: 10
+  rank_k: 50                      # ranked list kept in cache; bandit runs AFTER the cache
+
+simulator:                        # click model built from held-out TEST-window behaviour, not from our models
+  rel_prob: {1: 0.30, 2: 0.55, 3: 0.80}
+  category_match_prob: 0.04
+  background_prob: 0.004
+
+experiment:
+  n_users: 4000
+  sessions: 10
+  k: 10
+  baseline: popularity            # popularity | single_stage
+  alpha: 0.05
+  power: 0.80
+  aa_iterations: 500
+  covariate: pre_ctr              # pre_ctr (same metric, pre-period) | activity (log events in last covariate_days)
+  pre_sessions: 10
+  covariate_days: 14
+
+evaluation:
+  n_users: 5000
+  cold_user_max_history: 3
+
+benchmark:
+  mode: inprocess                 # inprocess | http
+  url: http://localhost:8000
+  n_users: 500
+  requests: 2000
+  concurrency: 16

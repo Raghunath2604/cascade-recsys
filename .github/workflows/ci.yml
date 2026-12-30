@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {python: ["3.11"]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}", cache: pip}
+      - name: Install (CPU torch + ruff)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt ruff
+      - name: Lint (ruff)
+        run: ruff check src evaluation tests ui
+      - name: Unit + integration tests
+        run: pytest -q
+      - name: Smoke test (lite stack, synthetic data)
+        run: python -m src.cli smoke
+      - name: Smoke test (full stack: two-tower + Qdrant local + LightGBM)
+        run: |
+          python -m src.cli smoke --set retrieval.type=two_tower --set retrieval.serving_backend=qdrant \
+            --set ranker.type=lightgbm --set two_tower.epochs=2 --set two_tower.batch_size=256 \
+            --set two_tower.extra_negatives=128 --set two_tower.val_users=200
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: docker compose --profile monitoring --profile train config --quiet
+      - name: Build production Docker image
+        run: docker build -t cascade-recsys:ci .

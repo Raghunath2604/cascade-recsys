@@ -1,0 +1,27 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+pyyaml>=6.0
+pyarrow>=14.0
+joblib>=1.3
+
+# Stage 1 (two-tower) and vector search
+torch>=2.2
+qdrant-client>=1.10,<1.13
+
+# Stage 2 ranker
+lightgbm>=4.3
+
+# Serving
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+redis>=5.0
+httpx>=0.27
+requests>=2.31
+
+# Demo UI, dataset download, tests
+streamlit>=1.32
+kaggle>=1.6
+pytest>=8.0

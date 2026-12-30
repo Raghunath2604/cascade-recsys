@@ -1,0 +1,42 @@
+{
+  "dataset": {
+    "users": 18403,
+    "rows": 1840300,
+    "positive_rate": 0.0015133402162690866,
+    "candidate_recall": 0.07149825426165538
+  },
+  "val_ndcg@10_retrieval_order": 0.12532045195152292,
+  "val_ndcg@10_ranker": 0.19709439642827103,
+  "val_groups_with_positive": 291,
+  "note": "conditional on >=1 retrieved positive and based on few groups: noisy; use evaluation/ablation for the out-of-time comparison",
+  "feature_importance": {
+    "i_cat_pop_7d": 165.0,
+    "i_cnt_all": 149.0,
+    "p_ret_score": 136.0,
+    "i_days_since_last": 134.0,
+    "p_ret_rank": 129.0,
+    "i_log_price": 121.0,
+    "i_age_days": 120.0,
+    "p_price_gap": 106.0,
+    "u_mean_price_tier": 93.0,
+    "i_buy_rate": 84.0,
+    "i_cart_rate": 81.0,
+    "p_cat_affinity": 78.0,
+    "u_recency_days": 76.0,
+    "i_cnt_7d": 75.0,
+    "u_n_events": 36.0,
+    "i_cnt_1d": 26.0,
+    "u_n_distinct": 18.0,
+    "i_price_tier": 12.0,
+    "p_cat_match_last": 8.0,
+    "u_n_buy": 3.0
+  },
+  "meta": {
+    "version": "20261230235042",
+    "retrieval_type": "two_tower",
+    "ranker_type": "lightgbm",
+    "T1": 1437775914426,
+    "T2": 1440160551107,
+    "dataset": "retailrocket"
+  }
+}

@@ -1,0 +1,101 @@
+# docker compose up -d --build                      -> qdrant + redis + api + ui (needs trained artifacts/)
+# docker compose --profile monitoring up -d --build -> + Prometheus (:9090) & Grafana (:3000)
+# docker compose --profile train run --rm trainer   -> runs full training pipeline into ./artifacts
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    ports: ["6333:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports: ["6379:6379"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: cascade-recsys:latest
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      BANDIT_BACKEND: redis
+      LOG_FORMAT: json
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data:ro
+      - ./configs:/app/configs:ro
+    depends_on:
+      qdrant: {condition: service_started}
+      redis: {condition: service_healthy}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  ui:
+    image: cascade-recsys:latest
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
+    ports: ["8501:8501"]
+    environment:
+      API_URL: http://api:8000
+      REPORTS_DIR: /app/reports
+    volumes:
+      - ./reports:/app/reports:ro
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8501/_stcore/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+
+  trainer:
+    image: cascade-recsys:latest
+    profiles: ["train"]
+    command: ["python", "-m", "src.cli", "train"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./configs:/app/configs:ro
+    depends_on: [qdrant]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    profiles: ["monitoring"]
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
