@@ -1,7 +1,7 @@
 """Command line entry point:  python -m src.cli <command> [--config ...] [--set a.b=c ...]
 
 Commands: prepare | train-retriever | build-features | build-index | sync-qdrant | train-ranker |
-          ablation | experiment | ope | drift | export-onnx | benchmark | serve | all | smoke
+          ablation | experiment | ope | interfex | drift | export-onnx | benchmark | serve | all | smoke
 """
 from __future__ import annotations
 
@@ -56,6 +56,9 @@ def run_step(name: str, cfg: dict) -> None:
     elif name == "ope":
         from evaluation.ope import run_ope
         run_ope(cfg)
+    elif name == "interfex":
+        from evaluation.interfex_suite import run_interfex_suite
+        run_interfex_suite(cfg)
     elif name == "drift":
         from evaluation.drift import run_drift
         run_drift(cfg)
@@ -74,7 +77,7 @@ def main(argv: list[str] | None = None) -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument(
         "command",
-        choices=TRAIN_STEPS + ["sync-qdrant"] + EVAL_STEPS + ["drift", "export-onnx", "serve", "all", "train", "smoke"],
+        choices=TRAIN_STEPS + ["sync-qdrant"] + EVAL_STEPS + ["interfex", "drift", "export-onnx", "serve", "all", "train", "smoke"],
     )
     ap.add_argument("--config", default="configs/config.yaml")
     ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VAL")

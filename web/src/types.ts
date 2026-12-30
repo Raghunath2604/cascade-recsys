@@ -282,12 +282,166 @@ export interface OverviewPayload {
   ranker_training?: RankerTrainingReport;
 }
 
+export interface InterfexValidationCell {
+  scenario: string;
+  design: string;
+  estimator: string;
+  truth: number;
+  mean_estimate: number;
+  bias: number;
+  rmse: number;
+  sd_estimate: number;
+  mean_se: number;
+  coverage: number;
+  reject_h0: number;
+}
+
+export interface InterfexValidationReport {
+  interfex_version: string;
+  seed: number;
+  validation: {
+    replicates: number;
+    seed: number;
+    cells: InterfexValidationCell[];
+    worlds: Record<string, Record<string, number>>;
+  };
+  cluster_sweep: {
+    gamma: number;
+    replicates: number;
+    n_network: number;
+    rows: {
+      p_out: number;
+      edge_cut: number;
+      clusters: number;
+      purity: number;
+      truth: number;
+      viable: boolean;
+      unit_bias: number;
+      unit_rmse: number;
+      cluster_bias?: number;
+      cluster_rmse?: number;
+      cluster_coverage?: number;
+      theory_bias_neg_gamma_cut: number;
+    }[];
+  };
+  peeking: {
+    n_per_arm_planned: number;
+    looks: number;
+    alpha: number;
+    delta_plan: number;
+    bounds: { pocock: number[]; obf: number[] };
+    effects: Record<
+      string,
+      Record<
+        string,
+        { reject_rate: number; mean_sample_fraction: number } | number
+      >
+    >;
+  };
+}
+
+export interface InterfexEstimate {
+  method: string;
+  est: number;
+  se: number;
+  lo: number;
+  hi: number;
+  p: number;
+  n: number;
+  extra?: Record<string, unknown>;
+}
+
+export interface InterfexAnalysis {
+  n: number;
+  arms: { control: number; treatment: number; counted_in: string };
+  srm_p: number;
+  covariate_smd?: number;
+  icc?: number;
+  mean_cluster_size?: number;
+  design_effect?: number;
+  estimates: InterfexEstimate[];
+  primary: InterfexEstimate;
+  mde: number;
+  warnings: string[];
+  verdict: string;
+}
+
+export interface InterfexMonitorPoint {
+  look: number;
+  n: number;
+  estimate: number;
+  ci_low: number;
+  ci_high: number;
+  always_valid_p: number;
+  can_stop: boolean;
+}
+
+export interface InterfexRetailRocketReport {
+  interfex_version: string;
+  dataset: string;
+  n_users_total: number;
+  sessions: number;
+  k: number;
+  alpha: number;
+  looks: number;
+  experiments: Record<
+    string,
+    {
+      baseline: string;
+      n_users: number;
+      analysis: InterfexAnalysis;
+      monitor: InterfexMonitorPoint[];
+      subgroups: Record<
+        string,
+        { n: number; est: number; se: number; lo: number; hi: number; p: number }
+      >;
+      mean_ctrl: number;
+      mean_treat: number;
+    }
+  >;
+  cluster_audit: {
+    available: boolean;
+    reason?: string;
+    note?: string;
+    n_users?: number;
+    n_clusters?: number;
+    mean_cluster_size?: number;
+    icc_outcome_ctr?: number;
+    icc_pre_ctr?: number;
+    deff_outcome_ctr?: number;
+    deff_pre_ctr?: number;
+    effective_n_outcome?: number;
+    n_per_arm_10pct_rel_lift_unit?: number;
+    n_per_arm_10pct_rel_lift_cluster?: number;
+    aa_cluster_analysis?: InterfexAnalysis;
+  } | null;
+  multiple_testing: {
+    m: number;
+    alpha: number;
+    tests: {
+      name: string;
+      baseline: string;
+      segment: string;
+      n: number;
+      est: number;
+      p_raw: number;
+      p_bonferroni: number;
+      p_holm: number;
+      p_bh: number;
+      sig_raw: boolean;
+      sig_bh: boolean;
+    }[];
+  };
+}
+
 export interface AllReportsPayload {
   data_report?: DataReport;
   ablation?: Record<string, AblationMetrics>;
   experiment_popularity?: ExperimentReport;
   experiment_single_stage?: ExperimentReport;
   ope?: OpeReport;
+  interfex_validation?: InterfexValidationReport;
+  interfex_retailrocket?: InterfexRetailRocketReport;
   two_tower_training?: TrainingEpoch[];
   ranker_training?: RankerTrainingReport;
   benchmark_inprocess?: BenchmarkReport;

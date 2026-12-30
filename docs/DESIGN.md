@@ -92,8 +92,11 @@ ranker/retrieval exception -> popularity + `fallbacks` counter; bad input -> 422
 * Bandit: already backed by Redis hashes (`BANDIT_BACKEND=redis`) for multi-worker sharing; add position-debiased updates
   and contextual priors (e.g. LinUCB / per-segment Beta priors).
 * Ranker: batch-score with ONNX/Treelite; two-tower ranker distillation for latency.
-* Experimentation: replace `evaluation/ab_cuped.py` helpers with the standalone experimentation engine
-  (sequential tests, interference-aware designs); the statistics functions are already import-clean.
+* Experimentation: **implemented** — `evaluation/ab_cuped.py` delegates its statistical primitives directly to
+  the bundled `interfex` experimentation engine (`interfex.estimators`, `interfex.diagnostics`), and
+  `evaluation/interfex_suite.py` adds 4-world validation (`S0`–`S3`), cluster-quality refusal sweeps,
+  always-valid `mSPRT` monitoring, Bonferroni/Holm/BH adjustments, and RetailRocket category-cluster
+  `ICC`/`DEFF` sizing audits.
 
 ## 10. Known limitations
 * Absolute metrics are low: sparse data, 78% new visitors, long tail (69% of items have <= 5 events).

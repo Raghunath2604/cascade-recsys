@@ -1,0 +1,604 @@
+{
+  "interfex_version": "1.0.0",
+  "seed": 42,
+  "validation": {
+    "replicates": 300,
+    "seed": 42,
+    "cells": [
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "unit-level",
+        "estimator": "difference in means",
+        "truth": 0.3,
+        "mean_estimate": 0.29921832813705973,
+        "bias": -0.0007816718629402586,
+        "rmse": 0.054295464641829334,
+        "sd_estimate": 0.05438054752945061,
+        "mean_se": 0.054625780511152966,
+        "coverage": 0.9566666666666667,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "unit-level",
+        "estimator": "CUPED",
+        "truth": 0.3,
+        "mean_estimate": 0.299105186413655,
+        "bias": -0.0008948135863449669,
+        "rmse": 0.04716833965986478,
+        "sd_estimate": 0.04723864810190611,
+        "mean_se": 0.04549254545926939,
+        "coverage": 0.9633333333333334,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "unit-level",
+        "estimator": "exposure regression",
+        "truth": 0.3,
+        "mean_estimate": 0.27064357316425985,
+        "bias": -0.029356426835740135,
+        "rmse": 0.2943854277913882,
+        "sd_estimate": 0.2934074642876162,
+        "mean_se": 0.21990692576735274,
+        "coverage": 0.86,
+        "reject_h0": 0.2966666666666667
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "difference in means",
+        "truth": 0.3,
+        "mean_estimate": 0.3033601292074655,
+        "bias": 0.0033601292074655342,
+        "rmse": 0.20525190770367802,
+        "sd_estimate": 0.20556730008423366,
+        "mean_se": 0.05454369705590997,
+        "coverage": 0.37333333333333335,
+        "reject_h0": 0.8166666666666667
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "CUPED",
+        "truth": 0.3,
+        "mean_estimate": 0.29950436104294503,
+        "bias": -0.0004956389570549558,
+        "rmse": 0.09968973006674495,
+        "sd_estimate": 0.09985506196887274,
+        "mean_se": 0.045489791051352604,
+        "coverage": 0.5966666666666667,
+        "reject_h0": 0.9866666666666667
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "cluster-level ratio",
+        "truth": 0.3,
+        "mean_estimate": 0.3033601292074655,
+        "bias": 0.0033601292074655342,
+        "rmse": 0.20525190770367804,
+        "sd_estimate": 0.20556730008423368,
+        "mean_se": 0.1991268635955,
+        "coverage": 0.95,
+        "reject_h0": 0.31
+      },
+      {
+        "scenario": "S0 network, no spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "cluster-level ratio + CUPED",
+        "truth": 0.3,
+        "mean_estimate": 0.29950436104294503,
+        "bias": -0.0004956389570549558,
+        "rmse": 0.09968973006674495,
+        "sd_estimate": 0.09985506196887273,
+        "mean_se": 0.09624579576631626,
+        "coverage": 0.9333333333333333,
+        "reject_h0": 0.84
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "unit-level",
+        "estimator": "difference in means",
+        "truth": 0.7,
+        "mean_estimate": 0.30414735108540913,
+        "bias": -0.3958526489145908,
+        "rmse": 0.39977279063411764,
+        "sd_estimate": 0.05594100283350767,
+        "mean_se": 0.054680661954282735,
+        "coverage": 0.0,
+        "reject_h0": 0.9966666666666667
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "unit-level",
+        "estimator": "CUPED",
+        "truth": 0.7,
+        "mean_estimate": 0.303417057217773,
+        "bias": -0.39658294278222694,
+        "rmse": 0.3992120354312193,
+        "sd_estimate": 0.04581720325788011,
+        "mean_se": 0.04554250018664188,
+        "coverage": 0.0,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "unit-level",
+        "estimator": "exposure regression",
+        "truth": 0.7,
+        "mean_estimate": 0.7322431499550576,
+        "bias": 0.032243149955057615,
+        "rmse": 0.3337934684475913,
+        "sd_estimate": 0.3327876463820893,
+        "mean_se": 0.22050273485129002,
+        "coverage": 0.7933333333333333,
+        "reject_h0": 0.8133333333333334
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "difference in means",
+        "truth": 0.7,
+        "mean_estimate": 0.6003564695281884,
+        "bias": -0.09964353047181151,
+        "rmse": 0.2205447848432028,
+        "sd_estimate": 0.19708028249712084,
+        "mean_se": 0.054586987453414816,
+        "coverage": 0.3466666666666667,
+        "reject_h0": 0.9933333333333333
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "CUPED",
+        "truth": 0.7,
+        "mean_estimate": 0.5936735646536908,
+        "bias": -0.10632643534630914,
+        "rmse": 0.14158803250347204,
+        "sd_estimate": 0.09365413544011217,
+        "mean_se": 0.04548873116243051,
+        "coverage": 0.4033333333333333,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "cluster-level ratio",
+        "truth": 0.7,
+        "mean_estimate": 0.6003564695281884,
+        "bias": -0.09964353047181151,
+        "rmse": 0.2205447848432028,
+        "sd_estimate": 0.19708028249712084,
+        "mean_se": 0.2000245999429678,
+        "coverage": 0.94,
+        "reject_h0": 0.8466666666666667
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (oracle communities)",
+        "estimator": "cluster-level ratio + CUPED",
+        "truth": 0.7,
+        "mean_estimate": 0.593673564653691,
+        "bias": -0.10632643534630892,
+        "rmse": 0.14158803250347204,
+        "sd_estimate": 0.09365413544011217,
+        "mean_se": 0.09658123762667964,
+        "coverage": 0.85,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (label propagation)",
+        "estimator": "difference in means",
+        "truth": 0.7,
+        "mean_estimate": 0.5710799405193755,
+        "bias": -0.12892005948062446,
+        "rmse": 0.2380305705814183,
+        "sd_estimate": 0.20042973262608277,
+        "mean_se": 0.05454245332637097,
+        "coverage": 0.36,
+        "reject_h0": 0.9933333333333333
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (label propagation)",
+        "estimator": "CUPED",
+        "truth": 0.7,
+        "mean_estimate": 0.5783777367664398,
+        "bias": -0.12162226323356018,
+        "rmse": 0.154171560311578,
+        "sd_estimate": 0.09490478468112679,
+        "mean_se": 0.045484980769795194,
+        "coverage": 0.37,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (label propagation)",
+        "estimator": "cluster-level ratio",
+        "truth": 0.7,
+        "mean_estimate": 0.5710799405193755,
+        "bias": -0.12892005948062446,
+        "rmse": 0.2380305705814183,
+        "sd_estimate": 0.20042973262608277,
+        "mean_se": 0.20016881024197275,
+        "coverage": 0.9066666666666666,
+        "reject_h0": 0.7633333333333333
+      },
+      {
+        "scenario": "S1 network, positive spillover",
+        "design": "cluster (label propagation)",
+        "estimator": "cluster-level ratio + CUPED",
+        "truth": 0.7,
+        "mean_estimate": 0.5783777367664398,
+        "bias": -0.12162226323356018,
+        "rmse": 0.154171560311578,
+        "sd_estimate": 0.09490478468112679,
+        "mean_se": 0.09704215153976845,
+        "coverage": 0.7833333333333333,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "unit-level",
+        "estimator": "difference in means",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.1926333414801041,
+        "bias": 0.1926333414801041,
+        "rmse": 0.19313363803102712,
+        "sd_estimate": 0.013915580016660612,
+        "mean_se": 0.015376110337719365,
+        "coverage": 0.0,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "unit-level",
+        "estimator": "CUPED",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.1918458977134302,
+        "bias": 0.1918458977134302,
+        "rmse": 0.19203148645245358,
+        "sd_estimate": 0.008454678683372352,
+        "mean_se": 0.008660452703224436,
+        "coverage": 0.0,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "cluster (segments)",
+        "estimator": "difference in means",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.00013894713564128526,
+        "bias": 0.00013894713564129854,
+        "rmse": 0.01302845864915756,
+        "sd_estimate": 0.013049484996038927,
+        "mean_se": 0.015322993834959506,
+        "coverage": 0.9766666666666667,
+        "reject_h0": 0.023333333333333334
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "cluster (segments)",
+        "estimator": "CUPED",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.000275217812674781,
+        "bias": 0.0002752178126747943,
+        "rmse": 0.008523230606808237,
+        "sd_estimate": 0.008533019583347104,
+        "mean_se": 0.008544046597371926,
+        "coverage": 0.9333333333333333,
+        "reject_h0": 0.06666666666666667
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "cluster (segments)",
+        "estimator": "cluster-level ratio",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.000138947135641286,
+        "bias": 0.00013894713564129927,
+        "rmse": 0.013028458649157547,
+        "sd_estimate": 0.013049484996038911,
+        "mean_se": 0.01293234870448833,
+        "coverage": 0.9433333333333334,
+        "reject_h0": 0.056666666666666664
+      },
+      {
+        "scenario": "S2 marketplace, scarce supply",
+        "design": "cluster (segments)",
+        "estimator": "cluster-level ratio + CUPED",
+        "truth": -1.3294920719886249e-17,
+        "mean_estimate": 0.0002752178126747751,
+        "bias": 0.0002752178126747884,
+        "rmse": 0.008523230606808234,
+        "sd_estimate": 0.008533019583347099,
+        "mean_se": 0.00837008681427125,
+        "coverage": 0.9366666666666666,
+        "reject_h0": 0.06333333333333334
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "unit-level",
+        "estimator": "difference in means",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.2159512991222229,
+        "bias": -2.7232147302241883e-05,
+        "rmse": 0.01702669296746684,
+        "sd_estimate": 0.01705512011760568,
+        "mean_se": 0.01665429186744124,
+        "coverage": 0.9566666666666667,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "unit-level",
+        "estimator": "CUPED",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.21543446510377728,
+        "bias": -0.0005440661657478696,
+        "rmse": 0.008298108402694177,
+        "sd_estimate": 0.008294088340992,
+        "mean_se": 0.00905552275393511,
+        "coverage": 0.9833333333333333,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "cluster (segments)",
+        "estimator": "difference in means",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.21498680733766568,
+        "bias": -0.0009917239318594784,
+        "rmse": 0.01357989918464529,
+        "sd_estimate": 0.01356626788234796,
+        "mean_se": 0.016659457876349367,
+        "coverage": 0.9866666666666667,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "cluster (segments)",
+        "estimator": "CUPED",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.21538392421298946,
+        "bias": -0.0005946070565356898,
+        "rmse": 0.008676590509842983,
+        "sd_estimate": 0.008670655466064022,
+        "mean_se": 0.009063829631374067,
+        "coverage": 0.9566666666666667,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "cluster (segments)",
+        "estimator": "cluster-level ratio",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.21498680733766568,
+        "bias": -0.0009917239318594784,
+        "rmse": 0.013579899184645297,
+        "sd_estimate": 0.013566267882347967,
+        "mean_se": 0.01395525068287065,
+        "coverage": 0.9566666666666667,
+        "reject_h0": 1.0
+      },
+      {
+        "scenario": "S3 marketplace, abundant supply",
+        "design": "cluster (segments)",
+        "estimator": "cluster-level ratio + CUPED",
+        "truth": 0.21597853126952515,
+        "mean_estimate": 0.21538392421298946,
+        "bias": -0.0005946070565356898,
+        "rmse": 0.008676590509842978,
+        "sd_estimate": 0.008670655466064017,
+        "mean_se": 0.008895684092491746,
+        "coverage": 0.96,
+        "reject_h0": 1.0
+      }
+    ],
+    "worlds": {
+      "S0 network, no spillover": {
+        "global_effect": 0.3,
+        "direct_effect": 0.3,
+        "spillover": 0.0,
+        "units": 3000,
+        "mean_degree": 16.15,
+        "oracle_edge_cut": 0.26621259029927763,
+        "oracle_clusters": 30
+      },
+      "S1 network, positive spillover": {
+        "global_effect": 0.7,
+        "direct_effect": 0.3,
+        "spillover": 0.4,
+        "units": 3000,
+        "mean_degree": 16.15,
+        "oracle_edge_cut": 0.26621259029927763,
+        "oracle_clusters": 30,
+        "lp_clusters": 30,
+        "lp_edge_cut": 0.26621259029927763,
+        "lp_purity": 1.0
+      },
+      "S2 marketplace, scarce supply": {
+        "global_effect": -1.3294920719886249e-17,
+        "lift": 0.2,
+        "supply_ratio": 1.0,
+        "units": 4000,
+        "segments": 80,
+        "mean_outcome_control": 1.079892656347626
+      },
+      "S3 marketplace, abundant supply": {
+        "global_effect": 0.21597853126952515,
+        "lift": 0.2,
+        "supply_ratio": 1.5,
+        "units": 4000,
+        "segments": 80,
+        "mean_outcome_control": 1.079892656347626
+      }
+    }
+  },
+  "cluster_sweep": {
+    "gamma": 0.4,
+    "replicates": 150,
+    "n_network": 3000,
+    "rows": [
+      {
+        "p_out": 0.0005,
+        "edge_cut": 0.10619469026548672,
+        "clusters": 30,
+        "purity": 1.0,
+        "truth": 0.7,
+        "viable": true,
+        "unit_bias": -0.40078822847231454,
+        "unit_rmse": 0.40441829661541256,
+        "cluster_bias": -0.047362652298489794,
+        "cluster_rmse": 0.10552605447071849,
+        "cluster_coverage": 0.9466666666666667,
+        "theory_bias_neg_gamma_cut": -0.04247787610619469
+      },
+      {
+        "p_out": 0.0015,
+        "edge_cut": 0.26378847345589757,
+        "clusters": 30,
+        "purity": 1.0,
+        "truth": 0.7000000000000002,
+        "viable": true,
+        "unit_bias": -0.40165971956650176,
+        "unit_rmse": 0.4052195056317012,
+        "cluster_bias": -0.11942329389919104,
+        "cluster_rmse": 0.1454186113573508,
+        "cluster_coverage": 0.7066666666666667,
+        "theory_bias_neg_gamma_cut": -0.10551538938235903
+      },
+      {
+        "p_out": 0.003,
+        "edge_cut": 0.4273746616832066,
+        "clusters": 31,
+        "purity": 0.9996666666666667,
+        "truth": 0.7000000000000002,
+        "viable": true,
+        "unit_bias": -0.39715925487729903,
+        "unit_rmse": 0.40053931770469714,
+        "cluster_bias": -0.16829211502530994,
+        "cluster_rmse": 0.19153077687832498,
+        "cluster_coverage": 0.5933333333333334,
+        "theory_bias_neg_gamma_cut": -0.17094986467328266
+      },
+      {
+        "p_out": 0.005,
+        "edge_cut": 0.5451576975649268,
+        "clusters": 28,
+        "purity": 0.9323333333333333,
+        "truth": 0.7000000000000002,
+        "viable": true,
+        "unit_bias": -0.3980201126375867,
+        "unit_rmse": 0.4014585415261423,
+        "cluster_bias": -0.23639227629637538,
+        "cluster_rmse": 0.25230670352783335,
+        "cluster_coverage": 0.3333333333333333,
+        "theory_bias_neg_gamma_cut": -0.21806307902597075
+      },
+      {
+        "p_out": 0.008,
+        "edge_cut": 0.0,
+        "clusters": 1,
+        "purity": 0.03333333333333333,
+        "truth": 0.7000000000000002,
+        "viable": false,
+        "unit_bias": -0.40274277699900096,
+        "unit_rmse": 0.405899225512384,
+        "theory_bias_neg_gamma_cut": -0.0
+      },
+      {
+        "p_out": 0.015,
+        "edge_cut": 0.0,
+        "clusters": 1,
+        "purity": 0.03333333333333333,
+        "truth": 0.7000000000000002,
+        "viable": false,
+        "unit_bias": -0.39494282274087716,
+        "unit_rmse": 0.3982344947323446,
+        "theory_bias_neg_gamma_cut": -0.0
+      }
+    ]
+  },
+  "peeking": {
+    "n_per_arm_planned": 390,
+    "looks": 10,
+    "alpha": 0.05,
+    "delta_plan": 0.2,
+    "bounds": {
+      "pocock": [
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555,
+        2.555
+      ],
+      "obf": [
+        6.598,
+        4.666,
+        3.809,
+        3.299,
+        2.951,
+        2.694,
+        2.494,
+        2.333,
+        2.199,
+        2.087
+      ]
+    },
+    "effects": {
+      "0.0": {
+        "fixed (look once)": {
+          "reject_rate": 0.05,
+          "mean_sample_fraction": 1.0
+        },
+        "naive peeking": {
+          "reject_rate": 0.195,
+          "mean_sample_fraction": 0.87895
+        },
+        "Pocock": {
+          "reject_rate": 0.049,
+          "mean_sample_fraction": 0.9712999999999999
+        },
+        "O'Brien-Fleming": {
+          "reject_rate": 0.0485,
+          "mean_sample_fraction": 0.990625
+        },
+        "mSPRT (always valid)": {
+          "reject_rate": 0.00975,
+          "mean_sample_fraction": 0.9962000000000001
+        },
+        "_confidence_sequence_covers_at_all_looks": 0.99025
+      },
+      "0.2": {
+        "fixed (look once)": {
+          "reject_rate": 0.7895,
+          "mean_sample_fraction": 1.0
+        },
+        "naive peeking": {
+          "reject_rate": 0.861,
+          "mean_sample_fraction": 0.505225
+        },
+        "Pocock": {
+          "reject_rate": 0.67425,
+          "mean_sample_fraction": 0.6952
+        },
+        "O'Brien-Fleming": {
+          "reject_rate": 0.77825,
+          "mean_sample_fraction": 0.7720499999999999
+        },
+        "mSPRT (always valid)": {
+          "reject_rate": 0.4675,
+          "mean_sample_fraction": 0.8430250000000001
+        },
+        "_confidence_sequence_covers_at_all_looks": 0.9915
+      }
+    }
+  }
+}

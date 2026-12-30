@@ -1,4 +1,4 @@
-.PHONY: install lint fmt test smoke smoke-full prepare train sync-qdrant drift onnx eval all lite serve ui web web-build bench docker-up docker-monitoring docker-train docker-down
+.PHONY: install lint fmt test smoke smoke-full prepare train sync-qdrant drift onnx eval interfex all lite serve ui web web-build bench docker-up docker-monitoring docker-train docker-down
 
 install:
 	pip install -r requirements.txt
@@ -29,8 +29,11 @@ train:            ## prepare -> retriever -> features -> indexes -> ranker
 sync-qdrant:      ## upload artifacts/index_T2.npz into the Qdrant server ($QDRANT_URL)
 	python -m src.cli sync-qdrant
 
-eval:             ## ablation + A/B(CUPED) + off-policy evaluation + in-process benchmark
-	python -m src.cli ablation && python -m src.cli experiment && python -m src.cli ope && python -m src.cli benchmark
+eval:             ## ablation + A/B(CUPED) + off-policy evaluation + interfex + in-process benchmark
+	python -m src.cli ablation && python -m src.cli experiment && python -m src.cli ope && python -m src.cli interfex && python -m src.cli benchmark
+
+interfex:         ## run Interfex 4-world validation, peeking study, cluster sweep & RetailRocket audit
+	python -m src.cli interfex
 
 all:
 	python -m src.cli all

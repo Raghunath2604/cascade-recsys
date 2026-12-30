@@ -1,10 +1,9 @@
-# Cascade RecSys — Production Two-Stage Behavioural Recommender
+# Cascade RecSys × Interfex — Production Two-Stage Recommender & Interference-Aware Experimentation Platform
 
-End-to-end, config-driven e-commerce recommendation system built on real **RetailRocket** data:
+End-to-end, config-driven e-commerce recommendation & experimentation system combining **Shelfwise (Cascade RecSys)** and **Interfex** on real **RetailRocket** data:
 **PyTorch Two-Tower retrieval (Qdrant HNSW) → LightGBM LambdaRank → Thompson Sampling exploration (Redis)**,
-served asynchronously with **FastAPI**, **Redis caching**, **Prometheus + Grafana** observability, a **production React + TypeScript + Tailwind console (`web/`)** (plus a lightweight Streamlit demo in `ui/`),
-and evaluated rigorously with an **ablation table**, **CUPED A/B simulation**, **off-policy evaluation (IPS/SNIPS/DR)**,
-**data/embedding drift checks (PSI/KS)**, **ONNX Runtime FP32 parity benchmarking**, and **in-process + live HTTP latency benchmarks**.
+wrapped in an async **FastAPI** + **Redis** + **Prometheus/Grafana** backend, an **8-page React + TypeScript + Tailwind console (`web/`)** (plus optional Streamlit `ui/`),
+and verified by the bundled **`interfex`** statistical engine (**CUPED, SRM/SMD, category-cluster ICC/DEFF, 4-world S0–S3 ground-truth validation, cluster-quality refusal sweeps, always-valid mSPRT sequential monitoring, and Bonferroni/Holm/BH multiple testing**), plus **ablation**, **off-policy evaluation (IPS/SNIPS/DR)**, **PSI/KS drift checks**, **ONNX Runtime parity**, and **in-process + live HTTP latency benchmarks**.
 
 [![CI](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml/badge.svg)](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml)
 [![Live Console](https://img.shields.io/badge/Live_Demo-cascade--recsys.vercel.app-0D5C6D?logo=vercel)](https://cascade-recsys.vercel.app)
@@ -34,6 +33,10 @@ flowchart LR
     FB["POST /feedback"] --> BS[("Redis Bandit Hashes<br/>(HINCRBY / HMGET)")] --> TS
     OUT --> PR["GET /metrics<br/>(Prometheus + Grafana)"]
   end
+  subgraph Exp["Experimentation Engine (Interfex)"]
+    AB["evaluation/ab_cuped.py<br/>(SRM, SMD, CUPED, Welch)"] --> IX["interfex/<br/>(S0-S3, mSPRT, ICC/DEFF,<br/>Cluster Sweep, BH/Holm)"]
+    IX --> UI["8-Page React Console<br/>(/interfex + /api/v1/interfex)"]
+  end
 ```
 
 **Core serving invariant:** only the ranked candidate list is cached; the Thompson Sampling bandit runs **after** the cache so exploration and `/feedback` updates are never frozen.
@@ -50,9 +53,10 @@ flowchart LR
 | Ranking (Stage 2) | LightGBM LambdaRank | 20 point-in-time user/item/pair features, single `pair_features()` code path, graded labels (`view=1, cart=2, buy=3`) |
 | Exploration (Stage 3) | Non-contextual Beta-Bernoulli Thompson Sampling | Hierarchical prior `global → category → item` on realistic CTR scale (`Beta(1, 99)`); Redis hash backend (`BANDIT_BACKEND=redis`) or atomic JSON in-memory fallback |
 | Serving & Cache | FastAPI + Uvicorn + Pydantic v2 + Redis 7 | `POST /recommend`, `POST /feedback`, `GET /health`, `GET /ready`, `GET /metrics`, `/api/v1/*` console routes, CORS, `X-Request-ID`, `asyncio.to_thread` offload |
+| Experimentation Engine | Bundled `interfex` (`numpy`/`scipy`/`pandas`) | Drop-in engine behind `evaluation/ab_cuped.py`: SRM, SMD, CUPED, Welch, Hajek cluster-ratio, `ICC`/`DEFF`, `mSPRT` confidence sequences, Pocock/OBF bounds, `BH`/`Holm`/`Bonferroni`, 4-world validation (`S0`–`S3`), cluster-quality refusal sweep |
 | ONNX Runtime & Drift | `onnx` / `onnxruntime` + `scipy` PSI/KS | Two-Tower ONNX export verified at `1.79e-7` FP32 parity (`6.15×` faster CPU p50); chronological PSI/KS & embedding collapse diagnostics |
 | Observability | Prometheus + Grafana (`--profile monitoring`) | Pre-provisioned dashboard for QPS, p50/p95/p99 latency, cache hit ratio, exploration rate, clicks, and fallback count |
-| Web Console & Packaging | **React 18 + TypeScript + Vite + Tailwind + Recharts** (`web/`), Nginx, Streamlit (`ui/`), Docker Compose, GitHub Actions | 7-page interactive ML console (Overview, Playground w/ live 4-policy diff, Exploration Beta PDFs, Experiments forest plots & CUPED calculator, Evaluation & Drift, Models & ONNX, Operations live polling); CI runs `ruff` + `pytest` + `tsc` + `vite build` + Docker build |
+| Web Console & Packaging | **React 18 + TypeScript + Vite + Tailwind + Recharts** (`web/`), Nginx, Streamlit (`ui/`), Docker Compose, GitHub Actions | 8-page interactive ML console (Overview, Playground w/ live 4-policy diff, Exploration Beta PDFs, Experiments forest plots & CUPED calculator, **Interfex** sequential monitor / peeking / 4-world / sweep / design selector, Evaluation & Drift, Models & ONNX, Operations live polling); CI runs `ruff` + `pytest` (`tests/` + `tests_interfex/`) + `tsc` + `vite build` + Docker build |
 
 ---
 
@@ -64,10 +68,11 @@ flowchart LR
 | PyTorch Two-Tower training (`SparseAdam`) | **Yes** | 4 epochs in `288.2s` on CPU (`val recall@100: 0.2863 → 0.3590`) |
 | LightGBM LambdaRank training | **Yes** | `1,840,300` rows, `18,403` users (`val NDCG@10: 0.1253 → 0.1971`) |
 | Real Docker Qdrant (`v1.12.1`) + Redis (`7-alpine`) | **Yes** | `150,159` vectors synced in ~25s; live Redis cache + Redis bandit hashes verified |
-| Vercel Production Console | **Yes** | Deployed to [cascade-recsys.vercel.app](https://cascade-recsys.vercel.app) with `vercel.json` SPA rewrites, immutable asset caching, security headers, and real RetailRocket snapshot JSONs (`reports.json` 16.6 KB, `snapshot.json` 319.5 KB) |
-| FastAPI + React/TS Console + Streamlit UI + HTTP bench | **Yes** | All 7 React console pages verified in Chrome (0 JS errors, 0 failed API calls, live `/recommend`, `/feedback`, 4-policy diff, Beta PDF plot, forest plots, drift table, ONNX card); Streamlit `/_stcore/health` returned `ok` |
+| Interfex × Shelfwise Integration | **Yes** | `ab_cuped.py` delegates to `interfex.estimators`/`diagnostics`; `evaluation/interfex_suite.py` generated real `interfex_validation.json` and `interfex_retailrocket.json` (8,000-user arrival-ordered mSPRT, ICC/DEFF audit, BH/Holm/Bonferroni) |
+| Vercel Production Console | **Yes** | Deployed to [cascade-recsys.vercel.app](https://cascade-recsys.vercel.app) with `vercel.json` SPA rewrites, immutable asset caching, security headers, and real RetailRocket snapshot JSONs |
+| FastAPI + React/TS Console + Streamlit UI + HTTP bench | **Yes** | Initial 7 React pages verified in Chrome (0 JS errors, 0 failed API calls); new `Interfex` tab typechecked, built, and verified in snapshot JSON (live Chrome click-through pending Chrome remote debugging prompt); Streamlit `/_stcore/health` returned `ok` |
 | ONNX Runtime export & drift report | **Yes** | User tower `max|diff| = 1.79e-7`, `6.15×` p50 CPU speedup (`0.817 ms → 0.133 ms`); `73.4%` unseen test users, `29.5%` unseen test items, no embedding collapse |
-| `ruff` + `pytest` + `tsc` + `vite build` + smoke test | **Yes** | `ruff`: 0 errors; `tsc --noEmit` & `vite build`: clean; `pytest`: 46 tests (all verified across runs); `two_tower + qdrant + lightgbm` smoke passed |
+| `ruff` + `pytest` + `tsc` + `vite build` + smoke test | **Yes** | `ruff`: 0 errors; `tsc --noEmit` & `vite build`: clean; **`pytest`: 85/85 passed** (49 Shelfwise + 36 Interfex); `two_tower + qdrant + lightgbm` smoke passed |
 | Docker Compose `api` / `ui` / `prometheus` / `grafana` containers | **Config & build verified; host disk-limited** | `docker compose --profile monitoring --profile train config --quiet` passed; `api`/`ui` image finished `pip install` & layer export, but the host `C:` drive hit `1.92 GB` free (`docker_data.vhdx = 122.82 GB`) before final container startup. Verified in CI workflow. |
 
 ---
@@ -151,6 +156,37 @@ Variance reduction: `0.8%` (`corr(Y, X) = 0.089`; sparse click outcome noise dom
 | CUPED (`pre_ctr`) | -0.00016 | -3.5% [-12.7%, +5.8%] | 0.00022 | `0.459` |
 
 **Honest interpretation:** reserving 2 of 10 slots for exploration incurs a short-horizon CTR tax that offsets LightGBM's +0.0001 gain over Two-Tower in a static 10-session replay, even though LightGBM decisively outperforms Two-Tower offline (+26% NDCG@10). On denser synthetic data (`corr = 0.347` in the full-stack smoke test), CUPED cuts variance by `12.1%` (dropping `p` from `0.0492` to `0.00717`), and unit tests verify the theoretical `rho^2` identity at `rho = 0.7` (`-49%`).
+
+### Interfex Interference-Aware & Sequential Evaluation (`reports/full_run_retailrocket/interfex_*.json`)
+
+**4-World Ground-Truth Validation (`R = 300` replicates/cell):**
+
+| Scenario | True Global Δ | Unit DiM (95% Cov) | Cluster / Segment Ratio (95% Cov) | Key Finding |
+|---|---:|---:|---:|---|
+| S0 network, no spillover | `0.300` | `0.299` (`95.7%`) | `0.303` (`95.0%`) | Naive unit test on clustered data drops coverage to `37.3%` |
+| S1 network, spillover (`γ=0.4`) | `0.700` | `0.304` (**`0.0%`**) | `0.571` LP / `0.600` oracle (`90.7%` / `94.0%`) | Unit test misses spillover bias (`-0.396`) completely |
+| S2 marketplace, scarce supply | `0.000` | **`+0.193`** (**`0.0%`**) | **`+0.0001`** (`94.3%`) | Unit test fabricates 100% false wins from cannibalisation |
+| S3 marketplace, abundant supply | `0.216` | `0.216` (`95.7%`) | `0.215` (`96.0%`) | Both designs unbiased when supply does not bind |
+
+**Cluster-Quality Sweep (`γ=0.4`, `R=150`):** bias tracks `-γ · edge cut` (`10.6% → -0.047` vs `-0.042`, `26.4% → -0.119` vs `-0.106`, `42.7% → -0.168` vs `-0.171`, `54.5% → -0.236` vs `-0.218`). At `p_out = 0.008` and `0.015`, label propagation collapses to `1` cluster and Interfex refuses cluster randomisation (`viable = false`).
+
+**Peeking Study (`10 looks`, `R=4,000`, `n=390/arm`, `δ_plan=0.2`):**
+
+| Stopping Rule | Null FPR (`δ=0`) | Power (`δ=0.2`) | Mean Sample Fraction (`δ=0.2`) |
+|---|---:|---:|---:|
+| Fixed (look once) | `5.0%` | `79.0%` | `100%` |
+| Naive peeking (**invalid**) | **`19.5%`** | `86.1%` | `51%` |
+| Pocock (`z = 2.555`) | `4.9%` | `67.4%` | `70%` |
+| O'Brien-Fleming (`6.598 … 2.087`) | `4.9%` | **`77.8%`** | `77%` |
+| mSPRT (always valid) | **`1.0%`** | `46.8%` | `84%` |
+
+Simultaneous mSPRT confidence sequence coverage across all 10 looks: **`99.0%`** (`99.2%` under `δ=0.2`).
+
+**RetailRocket Live Stream Monitor, Subgroup Multiple Testing & Category-Cluster Audit (`8,000` users, `covariate_smd = -0.032`):**
+- **Always-valid sequential monitor (`vs popularity`):** safe early stop at **Look 1 (`n = 1,000`)** (`Δ CTR = +0.00242`, `always_valid_p = 6.73e-4`, `can_stop = true`); by `n = 8,000`, nested CS = `[+0.00212, +0.00311]` (`p = 1.20e-46`).
+- **Always-valid sequential monitor (`vs single_stage`):** `always_valid_p = 1.0` across all 8 looks (`can_stop = false`); honest null.
+- **Cold vs warm opportunity cost (`m = 6`, BH/Holm/Bonferroni):** `vs single_stage` is neutral on cold users (`n=6,481`, `Δ=-0.000017`, `p_bh=0.944`), but warm users (`n=1,519`) show `Δ=-0.001319` (`p_raw=0.0221`, **`p_bh=0.0331`**, `p_holm=0.0662`, `p_bonf=0.132`) — static exploration slots displace stronger LightGBM personalization on warm visitors.
+- **Category-cluster sizing audit (`6,770` users, `352` categories ≥5 users, mean size `19.2`):** outcome CTR `ICC = 0.0183`, **`DEFF = 1.334×`** (effective `n = 5,074`; a 10% relative-lift test needs `9,112` users/arm under category-clustering vs `6,830` under unit randomisation). Cluster A/A on `pre_ctr`: `p = 0.105` (`SRM p = 0.201`).
 
 ### Off-Policy Evaluation (`8,000` users, position 0, naive logged mean reward `0.0112`)
 
@@ -254,23 +290,26 @@ src/
   bandit.py                      Hierarchical Thompson Sampling + RedisBanditState (HINCRBY/HMGET)
   cache.py                       Redis cache (ranked list only) + TTL LRU MemoryCache fallback
   service.py                     Framework-free serving orchestration, /ready check, Prometheus Metrics
-  console_api.py                 Typed /api/v1/* routes backing the React/TypeScript console
+  console_api.py                 Typed /api/v1/* routes (incl. /api/v1/interfex) backing the React console
   api.py                         Async FastAPI app, Pydantic v2 schemas, CORS, X-Request-ID middleware
   simulator.py                   Held-out-behaviour position-biased click simulator
-  pipeline.py / cli.py           Idempotent CLI steps (incl. sync-qdrant, drift, export-onnx, smoke)
+  pipeline.py / cli.py           Idempotent CLI steps (incl. sync-qdrant, interfex, drift, export-onnx, smoke)
+interfex/                        Bundled interference-aware experimentation engine (estimators, sequential, validation, diagnostics)
 evaluation/
   offline_metrics.py             Recall@K, NDCG@K, MRR@K, coverage, diversity, novelty, cold segments
   ablation.py                    Popularity -> SVD -> Two-Tower -> +LightGBM -> +Bandit
-  ab_cuped.py                    Randomised A/B, SRM, naive vs CUPED Welch test, A/A, power/MDE
+  ab_cuped.py                    Randomised A/B, SRM, SMD, naive vs CUPED Welch test (backed by interfex)
+  interfex_suite.py              4-world validation, cluster sweep, peeking study, RetailRocket mSPRT & ICC/DEFF audit
   ope.py                         IPS / SNIPS / Doubly-Robust with 2-fold cross-fitting
   drift.py                       PSI / KS temporal drift & Two-Tower embedding collapse diagnostics
   export_onnx.py                 ONNX export, FP32 parity verification & CPU latency benchmark
   benchmark.py                   In-process & async HTTP p50/p95/p99 + QPS benchmark
-web/                             Production React 18 + TypeScript + Vite + Tailwind + Recharts console (+ Nginx Dockerfile)
+web/                             Production 8-page React 18 + TypeScript + Vite + Tailwind + Recharts console (+ Nginx Dockerfile)
 monitoring/                      Prometheus scrape config + auto-provisioned Grafana dashboard
 ui/app.py                        Lightweight Streamlit demo (optional --profile streamlit)
-tests/                           46 unit/integration/concurrency/leakage/drift/console tests
-reports/full_run_retailrocket/   Exact JSON/MD outputs quoted above
+tests/                           49 Shelfwise unit/integration/concurrency/leakage/drift/console/bridge tests
+tests_interfex/                  36 Interfex statistical, sequential, graph, and validation tests
+reports/full_run_retailrocket/   Exact JSON/MD outputs (incl. interfex_validation.json & interfex_retailrocket.json)
 docs/DESIGN.md                   Architecture decisions, trade-offs, limitations & 100x scaling plan
 ```
 

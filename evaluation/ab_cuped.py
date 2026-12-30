@@ -1,21 +1,23 @@
-"""A/B experiment simulation with CUPED variance reduction.
+"""A/B experiment simulation with CUPED variance reduction, powered by ``interfex``.
 
 Control   : static popularity (default) or single-stage retrieval-only (--baseline single_stage)
 Treatment : full two-stage policy + Thompson-sampling exploration (learns online from simulated clicks)
 
-Pipeline: random 50/50 user assignment -> SRM check -> simulate sessions with the held-out-behaviour click
-model -> per-user CTR -> naive Welch test AND CUPED-adjusted test -> A/A false-positive check -> power analysis.
+Pipeline: random 50/50 user assignment -> SRM & covariate balance (SMD) checks -> simulate sessions with
+the held-out-behaviour click model -> per-user CTR -> naive Welch test AND CUPED-adjusted test ->
+A/A false-positive check -> power analysis.
 
-The statistics helpers are pure functions with no dependency on the recommender, so a standalone
-experimentation engine can import and reuse them.
+All core statistical primitives delegate directly to the bundled ``interfex`` experimentation engine
+(``interfex.estimators`` and ``interfex.diagnostics``), while keeping the legacy public API stable.
 """
 from __future__ import annotations
 
 import argparse
 
 import numpy as np
-from scipy import stats
 
+from interfex import diagnostics as ix_diag
+from interfex import estimators as ix_est
 from src.baselines import PopularityPolicy
 from src.cache import MemoryCache
 from src.data_pipeline import load_processed, split_windows
@@ -27,75 +29,87 @@ from src.utils import DAY_MS, get_logger, load_config, parse_overrides, reports_
 log = get_logger("ab")
 
 
-# ----------------------------------------------------------------------------- statistics
+# ----------------------------------------------------------------------------- statistics (delegated to interfex)
 def welch_ttest(a: np.ndarray, b: np.ndarray, alpha: float = 0.05) -> dict:
-    """Two-sided Welch t-test for mean(b) - mean(a)."""
+    """Two-sided Welch t-test for mean(b) - mean(a), backed by ``interfex.estimators.diff_in_means``."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     na, nb = len(a), len(b)
-    va, vb = np.var(a, ddof=1), np.var(b, ddof=1)
-    diff = float(np.mean(b) - np.mean(a))
-    se = float(np.sqrt(va / na + vb / nb))
-    if se == 0:
-        return {"diff": diff, "se": 0.0, "t": 0.0, "dof": float(na + nb - 2), "p": 1.0, "ci_low": diff, "ci_high": diff}
-    t = diff / se
-    dof = (va / na + vb / nb) ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1))
-    p = float(2 * stats.t.sf(abs(t), dof))
-    half = float(stats.t.ppf(1 - alpha / 2, dof) * se)
-    return {"diff": diff, "se": se, "t": float(t), "dof": float(dof), "p": p, "ci_low": diff - half, "ci_high": diff + half}
+    y = np.r_[a, b]
+    t_ind = np.r_[np.zeros(na, dtype=int), np.ones(nb, dtype=int)]
+    va, vb = np.var(a, ddof=1) / na, np.var(b, ddof=1) / nb
+    est = ix_est.diff_in_means(y, t_ind, alpha=alpha)
+    if est.se == 0:
+        return {"diff": est.est, "se": 0.0, "t": 0.0, "dof": float(na + nb - 2), "p": 1.0,
+                "ci_low": est.est, "ci_high": est.est}
+    dof = float((va + vb) ** 2 / ((va ** 2) / (na - 1) + (vb ** 2) / (nb - 1)))
+    return {"diff": est.est, "se": est.se, "t": float(est.est / est.se), "dof": dof,
+            "p": est.p, "ci_low": est.lo, "ci_high": est.hi}
 
 
 def cuped_theta(y: np.ndarray, x: np.ndarray) -> float:
-    vx = np.var(x, ddof=1)
-    return float(np.cov(y, x, ddof=1)[0, 1] / vx) if vx > 0 else 0.0
+    _, theta = ix_est.cuped_adjust(y, x)
+    return float(theta)
 
 
 def cuped_adjust(y: np.ndarray, x: np.ndarray, theta: float, x_mean: float) -> np.ndarray:
     """Y' = Y - theta * (X - mean(X)). Unbiased for the treatment effect because X is pre-experiment."""
-    return y - theta * (x - x_mean)
+    return np.asarray(y, dtype=float) - theta * (np.asarray(x, dtype=float) - x_mean)
 
 
 def required_n_per_arm(sd: float, mde: float, alpha: float = 0.05, power: float = 0.8) -> float:
     if mde == 0:
         return float("inf")
-    z = stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)
-    return float(2 * (z * sd / mde) ** 2)
+    return ix_diag.sample_size_per_arm(sd, mde, alpha=alpha, power=power, deff=1.0)
 
 
 def minimum_detectable_effect(sd: float, n_per_arm: int, alpha: float = 0.05, power: float = 0.8) -> float:
-    z = stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)
-    return float(z * sd * np.sqrt(2.0 / n_per_arm))
+    return ix_diag.mde(sd, n_per_arm, alpha=alpha, power=power)
 
 
 def srm_p_value(n_control: int, n_treatment: int, expected_ratio: float = 0.5) -> float:
     """Sample-ratio-mismatch chi-square test; a tiny p-value means assignment is broken."""
-    total = n_control + n_treatment
-    exp_c, exp_t = total * (1 - expected_ratio), total * expected_ratio
-    chi2 = (n_control - exp_c) ** 2 / exp_c + (n_treatment - exp_t) ** 2 / exp_t
-    return float(stats.chi2.sf(chi2, 1))
+    return ix_diag.srm_p_value(n_control, n_treatment, expected_treatment_share=expected_ratio)
 
 
 def analyze(y_c, x_c, y_t, x_t, alpha: float = 0.05, power: float = 0.8) -> dict:
     y_c, x_c, y_t, x_t = (np.asarray(v, dtype=float) for v in (y_c, x_c, y_t, x_t))
     y_all, x_all = np.r_[y_c, y_t], np.r_[x_c, x_t]
-    theta, x_mean = cuped_theta(y_all, x_all), float(x_all.mean())
-    ya_c, ya_t = cuped_adjust(y_c, x_c, theta, x_mean), cuped_adjust(y_t, x_t, theta, x_mean)
+    t_all = np.r_[np.zeros(len(y_c), dtype=int), np.ones(len(y_t), dtype=int)]
+    ya_all, theta = ix_est.cuped_adjust(y_all, x_all)
+    ya_c, ya_t = ya_all[: len(y_c)], ya_all[len(y_c) :]
     naive, cuped = welch_ttest(y_c, y_t, alpha), welch_ttest(ya_c, ya_t, alpha)
     base = float(y_c.mean())
     rho = float(np.corrcoef(y_all, x_all)[0, 1]) if np.std(y_all) > 0 and np.std(x_all) > 0 else 0.0
     sd_n = float(np.sqrt((np.var(y_c, ddof=1) + np.var(y_t, ddof=1)) / 2))
     sd_c = float(np.sqrt((np.var(ya_c, ddof=1) + np.var(ya_t, ddof=1)) / 2))
     n = min(len(y_c), len(y_t))
-    out = {"n_control": len(y_c), "n_treatment": len(y_t), "mean_control": base, "mean_treatment": float(y_t.mean()),
-           "theta": theta, "corr_y_x": rho, "variance_reduction": float(1 - np.var(y_all - theta * (x_all - x_mean), ddof=1) / np.var(y_all, ddof=1)),
-           "naive": naive, "cuped": cuped}
-    for tag, res in (("naive", naive), ("cuped", cuped)):
+    var_y = float(np.var(y_all, ddof=1))
+    var_red = float(1.0 - np.var(ya_all, ddof=1) / var_y) if var_y > 0 else 0.0
+    out = {
+        "engine": "interfex",
+        "n_control": len(y_c),
+        "n_treatment": len(y_t),
+        "mean_control": base,
+        "mean_treatment": float(y_t.mean()),
+        "theta": float(theta),
+        "corr_y_x": rho,
+        "covariate_smd": ix_diag.standardized_mean_difference(x_all, t_all),
+        "variance_reduction": var_red,
+        "naive": naive,
+        "cuped": cuped,
+    }
+    for _tag, res in (("naive", naive), ("cuped", cuped)):
         res["rel_lift"] = res["diff"] / base if base else float("nan")
         res["rel_ci_low"], res["rel_ci_high"] = (res["ci_low"] / base, res["ci_high"] / base) if base else (float("nan"),) * 2
         res["significant"] = bool(res["p"] < alpha)
-    out["power"] = {"alpha": alpha, "power": power,
-                    "mde_naive": minimum_detectable_effect(sd_n, n, alpha, power),
-                    "mde_cuped": minimum_detectable_effect(sd_c, n, alpha, power),
-                    "n_per_arm_for_observed_effect_naive": required_n_per_arm(sd_n, abs(naive["diff"]), alpha, power),
-                    "n_per_arm_for_observed_effect_cuped": required_n_per_arm(sd_c, abs(cuped["diff"]), alpha, power)}
+    out["power"] = {
+        "alpha": alpha,
+        "power": power,
+        "mde_naive": minimum_detectable_effect(sd_n, n, alpha, power),
+        "mde_cuped": minimum_detectable_effect(sd_c, n, alpha, power),
+        "n_per_arm_for_observed_effect_naive": required_n_per_arm(sd_n, abs(naive["diff"]), alpha, power),
+        "n_per_arm_for_observed_effect_cuped": required_n_per_arm(sd_c, abs(cuped["diff"]), alpha, power),
+    }
     out["srm_p"] = srm_p_value(len(y_c), len(y_t))
     return out
 

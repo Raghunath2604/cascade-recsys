@@ -10,6 +10,7 @@ export type NavTab =
   | 'playground'
   | 'exploration'
   | 'experiments'
+  | 'interfex'
   | 'evaluation'
   | 'models'
   | 'operations';

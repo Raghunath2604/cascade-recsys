@@ -4,6 +4,7 @@ import { BrandMark, ErrorBanner, LoadingBlock, StatusDot } from './components/ui
 import { Evaluation } from './pages/Evaluation';
 import { Experiments } from './pages/Experiments';
 import { Exploration } from './pages/Exploration';
+import { Interfex } from './pages/Interfex';
 import { Models } from './pages/Models';
 import { Operations } from './pages/Operations';
 import { Overview, type NavTab } from './pages/Overview';
@@ -15,6 +16,7 @@ const NAV: { id: NavTab; label: string }[] = [
   { id: 'playground', label: 'Playground' },
   { id: 'exploration', label: 'Exploration' },
   { id: 'experiments', label: 'Experiments' },
+  { id: 'interfex', label: 'Interfex' },
   { id: 'evaluation', label: 'Evaluation' },
   { id: 'models', label: 'Models' },
   { id: 'operations', label: 'Operations' },
@@ -127,6 +129,7 @@ export default function App() {
             {tab === 'playground' && <Playground onToast={showToast} />}
             {tab === 'exploration' && <Exploration onToast={showToast} />}
             {tab === 'experiments' && <Experiments reports={reports} />}
+            {tab === 'interfex' && <Interfex reports={reports} />}
             {tab === 'evaluation' && <Evaluation reports={reports} />}
             {tab === 'models' && <Models reports={reports} />}
             {tab === 'operations' && <Operations reports={reports} />}

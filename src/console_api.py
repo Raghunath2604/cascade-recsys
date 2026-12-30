@@ -25,6 +25,8 @@ REPORT_KEYS = {
     "experiment_popularity": "experiment_popularity.json",
     "experiment_single_stage": "experiment_single_stage.json",
     "ope": "ope.json",
+    "interfex_validation": "interfex_validation.json",
+    "interfex_retailrocket": "interfex_retailrocket.json",
     "benchmark_inprocess": "benchmark_inprocess.json",
     "benchmark_http": "benchmark_http.json",
     "drift": "drift.json",
@@ -97,6 +99,14 @@ def build_console_router(get_svc, get_cfg) -> APIRouter:
     @router.get("/reports")
     async def all_reports():
         return await asyncio.to_thread(_load_all_reports, get_cfg())
+
+    @router.get("/interfex")
+    async def interfex_reports():
+        reports = await asyncio.to_thread(_load_all_reports, get_cfg())
+        return {
+            "interfex_validation": reports.get("interfex_validation"),
+            "interfex_retailrocket": reports.get("interfex_retailrocket"),
+        }
 
     @router.get("/metrics/snapshot")
     async def metrics_snapshot():
