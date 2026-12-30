@@ -63,44 +63,44 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
       {/* Top editorial navigation bar */}
-      <header className="sticky top-0 z-30 h-[66px] bg-paper/95 backdrop-blur border-b border-rule px-5 lg:px-12 flex items-center gap-6">
+      <header className="sticky top-0 z-30 h-[66px] bg-paper/95 backdrop-blur border-b border-rule px-4 lg:px-8 flex items-center gap-3 lg:gap-4">
         <button
           onClick={() => setTab('overview')}
-          className="flex items-center gap-2.5 shrink-0 mr-2 lg:mr-6 focus:outline-none"
+          className="flex items-center gap-2 shrink-0 mr-1 lg:mr-3 focus:outline-none"
         >
           <BrandMark />
-          <span className="font-serif italic font-bold text-[24px] tracking-[-0.02em] text-ink">
+          <span className="font-serif italic font-bold text-[22px] tracking-[-0.02em] text-ink">
             cascade
           </span>
         </button>
 
-        <nav className="flex items-center h-full overflow-x-auto no-scrollbar gap-1">
+        <nav className="flex items-center h-full overflow-x-auto no-scrollbar gap-0.5">
           {NAV.map((item) => {
             const active = tab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`relative h-full px-3 lg:px-3.5 text-[14.5px] whitespace-nowrap transition-colors ${
+                className={`relative h-full px-2 lg:px-2.5 text-[14px] whitespace-nowrap transition-colors ${
                   active ? 'text-ink font-semibold' : 'text-ink2 font-medium hover:text-ink'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute left-3 right-3 bottom-0 h-[3px] bg-petrol rounded-t-full" />
+                  <span className="absolute left-2 right-2 bottom-0 h-[3px] bg-petrol rounded-t-full" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        <div className="ml-auto hidden sm:flex items-center gap-3 shrink-0">
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel text-[12.5px] font-semibold text-ink2">
+        <div className="ml-auto hidden sm:flex items-center gap-2.5 shrink-0">
+          <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-panel text-[12px] font-semibold text-ink2 whitespace-nowrap">
             <StatusDot tone={healthy ? (mode === 'snapshot' ? 'warn' : 'ok') : error ? 'bad' : 'warn'} />
             {modeLabel}
           </span>
           {overview?.health?.model_version && (
-            <span className="text-[12.5px] font-mono text-ink3 hidden xl:inline">
+            <span className="text-[12px] font-mono text-ink3 hidden 2xl:inline">
               v{overview.health.model_version}
             </span>
           )}

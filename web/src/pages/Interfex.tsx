@@ -99,7 +99,8 @@ export function Interfex({ reports }: { reports: AllReportsPayload }) {
   const scenarioCells: InterfexValidationCell[] = val
     ? val.validation.cells.filter((c) => c.scenario === activeScenario)
     : [];
-  const scenarioTruth = scenarioCells[0]?.truth ?? 0;
+  const rawTruth = scenarioCells[0]?.truth ?? 0;
+  const scenarioTruth = Math.abs(rawTruth) < 1e-6 ? 0 : rawTruth;
 
   // Peeking chart rows
   const peekNull = (val?.peeking.effects['0.0'] || {}) as Record<
@@ -333,17 +334,22 @@ export function Interfex({ reports }: { reports: AllReportsPayload }) {
             <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8 items-start">
               <div className="h-[260px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={peekRows} margin={{ top: 10, right: 14, left: -12, bottom: 16 }}>
+                  <BarChart data={peekRows} margin={{ top: 10, right: 52, left: -12, bottom: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E3E8ED" vertical={false} />
                     <XAxis dataKey="rule" tick={{ fontSize: 11.5, fill: '#47566A' }} interval={0} />
                     <YAxis unit="%" tick={{ fontSize: 12, fill: '#7A8794' }} axisLine={false} tickLine={false} />
-                    <ReferenceLine y={5} stroke="#9E2A2B" strokeDasharray="4 4" label={{ value: 'α = 5%', fill: '#9E2A2B', fontSize: 11, position: 'right' }} />
+                    <ReferenceLine
+                      y={5}
+                      stroke="#9E2A2B"
+                      strokeDasharray="4 4"
+                      label={{ value: 'α = 5%', fill: '#9E2A2B', fontSize: 11, position: 'right' }}
+                    />
                     <Tooltip
                       formatter={(v: number) => `${v.toFixed(1)}%`}
                       contentStyle={{ background: '#FAFBFC', border: '1px solid #D2D9E0', borderRadius: 8, fontSize: 12.5 }}
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="fprPct" name="FPR (δ = 0)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                    <Bar dataKey="fprPct" name="FPR (δ = 0)" fill="#0D5C6D" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                       {peekRows.map((d) => (
                         <Cell key={d.rule} fill={d.isNaive ? '#9E2A2B' : '#0D5C6D'} />
                       ))}
@@ -431,7 +437,13 @@ export function Interfex({ reports }: { reports: AllReportsPayload }) {
                       stroke="#2F7A4C"
                       strokeWidth={2}
                       strokeDasharray="5 3"
-                      label={{ value: `Truth ${scenarioTruth.toFixed(3)}`, fill: '#2F7A4C', fontSize: 11, position: 'insideTopRight' }}
+                      label={{
+                        value: `Truth ${scenarioTruth.toFixed(3)}`,
+                        fill: '#2F7A4C',
+                        fontSize: 11,
+                        position: scenarioTruth === 0 ? 'insideBottomRight' : 'insideTopRight',
+                        dy: scenarioTruth === 0 ? -4 : 0,
+                      }}
                     />
                     <Tooltip
                       contentStyle={{ background: '#FAFBFC', border: '1px solid #D2D9E0', borderRadius: 8, fontSize: 12.5 }}
@@ -496,15 +508,21 @@ export function Interfex({ reports }: { reports: AllReportsPayload }) {
             <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-8 items-start">
               <div className="h-[260px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={sweepData} margin={{ top: 10, right: 16, left: -6, bottom: 10 }}>
+                  <ComposedChart data={sweepData} margin={{ top: 10, right: 16, left: 6, bottom: 26 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E3E8ED" vertical={false} />
-                    <XAxis dataKey="cutPct" unit="%" tick={{ fontSize: 12, fill: '#47566A' }} label={{ value: 'Cross-cluster edge cut', position: 'insideBottom', offset: -4, fontSize: 11.5, fill: '#7A8794' }} />
+                    <XAxis
+                      dataKey="cutPct"
+                      unit="%"
+                      tickMargin={6}
+                      tick={{ fontSize: 12, fill: '#47566A' }}
+                      label={{ value: 'Cross-cluster edge cut', position: 'insideBottom', offset: -12, fontSize: 11.5, fill: '#7A8794' }}
+                    />
                     <YAxis tick={{ fontSize: 12, fill: '#7A8794' }} axisLine={false} tickLine={false} />
                     <ReferenceLine y={0} stroke="#0E1A26" strokeDasharray="3 3" />
                     <Tooltip
                       contentStyle={{ background: '#FAFBFC', border: '1px solid #D2D9E0', borderRadius: 8, fontSize: 12.5 }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Legend wrapperStyle={{ fontSize: 12, paddingTop: 18 }} />
                     <Line
                       type="monotone"
                       dataKey="theoryBias"

@@ -379,15 +379,15 @@ export function Playground({ onToast }: { onToast: (msg: string) => void }) {
                       const val = timings[r.key] ?? 0;
                       const pct = Math.max(2, Math.min(100, (val / totalMs) * 100));
                       return (
-                        <div key={r.key} className="grid grid-cols-[84px_1fr_58px] items-center gap-2.5">
-                          <span className="text-ink2">{r.label}</span>
+                        <div key={r.key} className="grid grid-cols-[80px_1fr_72px] items-center gap-2.5">
+                          <span className="text-ink2 whitespace-nowrap">{r.label}</span>
                           <div className="h-4 bg-panel rounded-[3px] overflow-hidden">
                             <div
                               className="h-full rounded-[3px] transition-all"
                               style={{ width: `${pct}%`, backgroundColor: r.color }}
                             />
                           </div>
-                          <span className="text-right font-mono text-ink">{val.toFixed(2)} ms</span>
+                          <span className="text-right font-mono text-ink whitespace-nowrap">{val.toFixed(2)} ms</span>
                         </div>
                       );
                     })}
