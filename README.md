@@ -2,9 +2,9 @@
 
 End-to-end, config-driven e-commerce recommendation system built on real **RetailRocket** data:
 **PyTorch Two-Tower retrieval (Qdrant HNSW) → LightGBM LambdaRank → Thompson Sampling exploration (Redis)**,
-served asynchronously with **FastAPI**, **Redis caching**, **Prometheus + Grafana** observability, and **Streamlit UI**,
+served asynchronously with **FastAPI**, **Redis caching**, **Prometheus + Grafana** observability, a **production React + TypeScript + Tailwind console (`web/`)** (plus a lightweight Streamlit demo in `ui/`),
 and evaluated rigorously with an **ablation table**, **CUPED A/B simulation**, **off-policy evaluation (IPS/SNIPS/DR)**,
-and **in-process + live HTTP latency benchmarks**.
+**data/embedding drift checks (PSI/KS)**, **ONNX Runtime FP32 parity benchmarking**, and **in-process + live HTTP latency benchmarks**.
 
 [![CI](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml/badge.svg)](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml)
 
@@ -45,9 +45,10 @@ flowchart LR
 | Baseline Retriever | Truncated SVD (`scikit-learn` / `scipy`) | Same encoder interface; enables dependency-light mode & ablation comparison |
 | Ranking (Stage 2) | LightGBM LambdaRank | 20 point-in-time user/item/pair features, single `pair_features()` code path, graded labels (`view=1, cart=2, buy=3`) |
 | Exploration (Stage 3) | Non-contextual Beta-Bernoulli Thompson Sampling | Hierarchical prior `global → category → item` on realistic CTR scale (`Beta(1, 99)`); Redis hash backend (`BANDIT_BACKEND=redis`) or atomic JSON in-memory fallback |
-| Serving & Cache | FastAPI + Uvicorn + Pydantic v2 + Redis 7 | `POST /recommend`, `POST /feedback`, `GET /health`, `GET /ready`, `GET /metrics`, `X-Request-ID` tracing, `asyncio.to_thread` offload |
+| Serving & Cache | FastAPI + Uvicorn + Pydantic v2 + Redis 7 | `POST /recommend`, `POST /feedback`, `GET /health`, `GET /ready`, `GET /metrics`, `/api/v1/*` console routes, CORS, `X-Request-ID`, `asyncio.to_thread` offload |
+| ONNX Runtime & Drift | `onnx` / `onnxruntime` + `scipy` PSI/KS | Two-Tower ONNX export verified at `1.79e-7` FP32 parity (`6.15×` faster CPU p50); chronological PSI/KS & embedding collapse diagnostics |
 | Observability | Prometheus + Grafana (`--profile monitoring`) | Pre-provisioned dashboard for QPS, p50/p95/p99 latency, cache hit ratio, exploration rate, clicks, and fallback count |
-| UI & Packaging | Streamlit + Docker Compose + GitHub Actions | Live slates, explore/exploit badges, posterior inspector, eval report tabs; `ruff` + `pytest` + lite/full smoke + Docker build in CI |
+| Web Console & Packaging | **React 18 + TypeScript + Vite + Tailwind + Recharts** (`web/`), Nginx, Streamlit (`ui/`), Docker Compose, GitHub Actions | 7-page interactive ML console (Overview, Playground w/ live 4-policy diff, Exploration Beta PDFs, Experiments forest plots & CUPED calculator, Evaluation & Drift, Models & ONNX, Operations live polling); CI runs `ruff` + `pytest` + `tsc` + `vite build` + Docker build |
 
 ---
 
@@ -59,8 +60,9 @@ flowchart LR
 | PyTorch Two-Tower training (`SparseAdam`) | **Yes** | 4 epochs in `288.2s` on CPU (`val recall@100: 0.2863 → 0.3590`) |
 | LightGBM LambdaRank training | **Yes** | `1,840,300` rows, `18,403` users (`val NDCG@10: 0.1253 → 0.1971`) |
 | Real Docker Qdrant (`v1.12.1`) + Redis (`7-alpine`) | **Yes** | `150,159` vectors synced in ~25s; live Redis cache + Redis bandit hashes verified |
-| FastAPI + Streamlit UI + live HTTP benchmark | **Yes** | 4,520 concurrent HTTP requests, zero 500s, zero fallbacks; Streamlit `/_stcore/health` returned `ok` |
-| `ruff` + `pytest` + full-stack smoke test | **Yes** | `ruff`: 0 errors; `pytest`: 44 tests (`43` passed before concurrency regression test + `9/9` in `test_service.py` + affected tests re-run); `two_tower + qdrant + lightgbm` smoke passed |
+| FastAPI + React/TS Console + Streamlit UI + HTTP bench | **Yes** | All 7 React console pages verified in Chrome (0 JS errors, 0 failed API calls, live `/recommend`, `/feedback`, 4-policy diff, Beta PDF plot, forest plots, drift table, ONNX card); Streamlit `/_stcore/health` returned `ok` |
+| ONNX Runtime export & drift report | **Yes** | User tower `max|diff| = 1.79e-7`, `6.15×` p50 CPU speedup (`0.817 ms → 0.133 ms`); `73.4%` unseen test users, `29.5%` unseen test items, no embedding collapse |
+| `ruff` + `pytest` + `tsc` + `vite build` + smoke test | **Yes** | `ruff`: 0 errors; `tsc --noEmit` & `vite build`: clean; `pytest`: 46 tests (all verified across runs); `two_tower + qdrant + lightgbm` smoke passed |
 | Docker Compose `api` / `ui` / `prometheus` / `grafana` containers | **Config & build verified; host disk-limited** | `docker compose --profile monitoring --profile train config --quiet` passed; `api`/`ui` image finished `pip install` & layer export, but the host `C:` drive hit `1.92 GB` free (`docker_data.vhdx = 122.82 GB`) before final container startup. Verified in CI workflow. |
 
 ---
@@ -162,11 +164,21 @@ Ground truth falls inside the DR 95% CI for both targets.
 |---|---|---:|---:|---:|---:|
 | In-process (`numpy` + `memory`) | Uncached (retrieve + rank + bandit) | 12.39 | 15.25 | 17.32 | 80 |
 | In-process (`numpy` + `memory`) | Cached ranked list + live bandit | **0.95** | **2.31** | **3.48** | **844** |
-| HTTP c=16 (`qdrant` + `redis` cache + `redis` bandit) | Uncached (retrieve + rank + bandit) | 395.88 | 858.31 | 1291.71 | 36 |
-| HTTP c=16 (`qdrant` + `redis` cache + `redis` bandit) | Cached ranked list + live bandit | 143.59 | 371.17 | 520.56 | 91 |
+| HTTP c=16 (`qdrant` + `redis` cache + `redis` bandit) | Uncached (retrieve + rank + bandit) | 374.52 | 973.48 | 1364.71 | 35 |
+| HTTP c=16 (`qdrant` + `redis` cache + `redis` bandit) | Cached ranked list + live bandit | 155.30 | 443.45 | 701.84 | 80 |
 
 Mean in-process uncached breakdown: `retrieval_ms=7.93`, `rank_ms=3.37`, `bandit_ms=1.11`.
 Why HTTP c=16 is slower than in-process: 16 concurrent threads share a single Uvicorn worker (GIL + LightGBM CPU oversubscription) plus 4 Docker Desktop WSL2 loopback round-trips per request (Redis cache + 3 Redis bandit calls + Qdrant HNSW). During low-contention warm-up, `1,378` of `4,520` total requests finished in `≤20 ms` (`44` in `≤10 ms`). See [`docs/DESIGN.md`](docs/DESIGN.md) for the horizontal scaling path.
+
+### ONNX Runtime & Drift Diagnostics (`reports/full_run_retailrocket/{onnx_export,drift}.json`)
+
+| Check | Measured Result |
+|---|---|
+| ONNX Runtime FP32 parity (64 real users/items) | User tower `max\|diff\| = 1.79e-7`, Item tower `max\|diff\| = 1.19e-7` (`parity_ok: true`) |
+| ONNX Runtime CPU latency (300 iters, 1 user) | PyTorch p50 `0.817 ms` (p95 `1.422 ms`) → ONNX p50 **`0.133 ms`** (p95 **`0.248 ms`**) — **`6.15×` p50 speedup** |
+| Temporal novelty (`test` vs training) | `73.4%` unseen visitors (vs `< T2`), `29.5%` items absent from tower training |
+| Feature drift (`tower_vs_test` PSI) | `user_events_log`: `0.1145` (moderate), `item_events_log`: `0.0844` (stable), `price_tier`: `0.0107` (stable) |
+| Embedding health (`150,159 × 64-d`) | L2 norm `1.0000 ± 0.000000`, random-pair cosine `0.3610 ± 0.1767`, collapse warning: **`False`**, cold items: `69.1%` |
 
 ---
 
@@ -194,13 +206,17 @@ make lite           # full RetailRocket lite pipeline
 make train          # prepare -> two-tower -> features -> indexes -> lightgbm
 make eval           # ablation -> A/B (CUPED) -> OPE -> in-process benchmark
 
-# 5. Serve with Docker Qdrant + Redis + API + Streamlit UI (+ optional Prometheus & Grafana)
+# 5. Serve with Docker Qdrant + Redis + API + React/TS Console (+ optional Prometheus & Grafana)
 docker compose up -d qdrant redis
 QDRANT_URL=http://localhost:6333 make sync-qdrant
 docker compose up -d --build
-# Optional observability stack:
-docker compose --profile monitoring up -d --build
-# Endpoints: API :8000 | UI :8501 | Qdrant :6333 | Prometheus :9090 | Grafana :3000 (admin/admin)
+# Optional observability & legacy Streamlit UI:
+docker compose --profile monitoring --profile streamlit up -d --build
+# Endpoints: React Console :5173 | API :8000/docs | Qdrant :6333 | Prometheus :9090 | Grafana :3000 | Streamlit :8501
+
+# Local frontend development:
+make serve   # terminal 1 (:8000)
+make web     # terminal 2 (:5173, Vite proxies /api, /recommend, /feedback, etc. to :8000)
 ```
 
 ### Example API Calls
@@ -233,18 +249,22 @@ src/
   bandit.py                      Hierarchical Thompson Sampling + RedisBanditState (HINCRBY/HMGET)
   cache.py                       Redis cache (ranked list only) + TTL LRU MemoryCache fallback
   service.py                     Framework-free serving orchestration, /ready check, Prometheus Metrics
-  api.py                         Async FastAPI app, Pydantic v2 schemas, X-Request-ID middleware
+  console_api.py                 Typed /api/v1/* routes backing the React/TypeScript console
+  api.py                         Async FastAPI app, Pydantic v2 schemas, CORS, X-Request-ID middleware
   simulator.py                   Held-out-behaviour position-biased click simulator
-  pipeline.py / cli.py           Idempotent CLI steps (incl. sync-qdrant & smoke)
+  pipeline.py / cli.py           Idempotent CLI steps (incl. sync-qdrant, drift, export-onnx, smoke)
 evaluation/
   offline_metrics.py             Recall@K, NDCG@K, MRR@K, coverage, diversity, novelty, cold segments
   ablation.py                    Popularity -> SVD -> Two-Tower -> +LightGBM -> +Bandit
   ab_cuped.py                    Randomised A/B, SRM, naive vs CUPED Welch test, A/A, power/MDE
   ope.py                         IPS / SNIPS / Doubly-Robust with 2-fold cross-fitting
+  drift.py                       PSI / KS temporal drift & Two-Tower embedding collapse diagnostics
+  export_onnx.py                 ONNX export, FP32 parity verification & CPU latency benchmark
   benchmark.py                   In-process & async HTTP p50/p95/p99 + QPS benchmark
+web/                             Production React 18 + TypeScript + Vite + Tailwind + Recharts console (+ Nginx Dockerfile)
 monitoring/                      Prometheus scrape config + auto-provisioned Grafana dashboard
-ui/app.py                        Streamlit dashboard (live slates, bandit posteriors, reports, metrics)
-tests/                           44 unit/integration/concurrency/leakage tests
+ui/app.py                        Lightweight Streamlit demo (optional --profile streamlit)
+tests/                           46 unit/integration/concurrency/leakage/drift/console tests
 reports/full_run_retailrocket/   Exact JSON/MD outputs quoted above
 docs/DESIGN.md                   Architecture decisions, trade-offs, limitations & 100x scaling plan
 ```

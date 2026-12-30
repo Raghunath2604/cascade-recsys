@@ -1,4 +1,4 @@
-.PHONY: install lint fmt test smoke smoke-full prepare train sync-qdrant eval all lite serve ui bench docker-up docker-monitoring docker-train docker-down
+.PHONY: install lint fmt test smoke smoke-full prepare train sync-qdrant drift onnx eval all lite serve ui web web-build bench docker-up docker-monitoring docker-train docker-down
 
 install:
 	pip install -r requirements.txt
@@ -43,6 +43,18 @@ serve:
 
 ui:
 	streamlit run ui/app.py
+
+web:
+	cd web && npm run dev
+
+web-build:
+	cd web && npm run typecheck && npm run build
+
+drift:
+	python -m src.cli drift
+
+onnx:
+	python -m src.cli export-onnx
 
 bench:            ## needs the API running (make serve / docker-up)
 	python -m evaluation.benchmark --mode http

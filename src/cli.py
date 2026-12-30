@@ -1,7 +1,7 @@
 """Command line entry point:  python -m src.cli <command> [--config ...] [--set a.b=c ...]
 
 Commands: prepare | train-retriever | build-features | build-index | sync-qdrant | train-ranker |
-          ablation | experiment | ope | benchmark | serve | all | smoke
+          ablation | experiment | ope | drift | export-onnx | benchmark | serve | all | smoke
 """
 from __future__ import annotations
 
@@ -56,6 +56,12 @@ def run_step(name: str, cfg: dict) -> None:
     elif name == "ope":
         from evaluation.ope import run_ope
         run_ope(cfg)
+    elif name == "drift":
+        from evaluation.drift import run_drift
+        run_drift(cfg)
+    elif name == "export-onnx":
+        from evaluation.export_onnx import export_and_verify
+        export_and_verify(cfg)
     elif name == "benchmark":
         from evaluation.benchmark import run_benchmark
         run_benchmark(cfg)
@@ -66,7 +72,10 @@ def run_step(name: str, cfg: dict) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m src.cli", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=TRAIN_STEPS + ["sync-qdrant"] + EVAL_STEPS + ["serve", "all", "train", "smoke"])
+    ap.add_argument(
+        "command",
+        choices=TRAIN_STEPS + ["sync-qdrant"] + EVAL_STEPS + ["drift", "export-onnx", "serve", "all", "train", "smoke"],
+    )
     ap.add_argument("--config", default="configs/config.yaml")
     ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VAL")
     ap.add_argument("--lite", action="store_true", help="dependency-light mode: SVD retriever, sklearn ranker, numpy index, memory cache")

@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #fafbfc;
+    color: #0e1a26;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+
+  ::selection {
+    background-color: #d5e8eb;
+    color: #093f4b;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline scrollbars matching editorial paper theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f4f6;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5ced8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9aa7b4;
+}
+
+/* Crisp custom range slider in petrol */
+input[type='range'].petrol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #d2d9e0;
+  border-radius: 4px;
+  outline: none;
+}
+input[type='range'].petrol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #0d5c6d;
+  box-shadow: 0 1px 3px rgba(14, 26, 38, 0.22);
+  cursor: pointer;
+}
+input[type='range'].petrol-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #0d5c6d;
+  box-shadow: 0 1px 3px rgba(14, 26, 38, 0.22);
+  cursor: pointer;
+}

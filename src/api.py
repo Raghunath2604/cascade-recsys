@@ -6,13 +6,16 @@ from __future__ import annotations
 
 import asyncio
 import itertools
+import os
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from .console_api import build_console_router
 from .service import RecommenderService
 from .utils import get_logger, load_config
 
@@ -78,6 +81,19 @@ def create_app(service: RecommenderService | None = None, cfg: dict | None = Non
 
     app = FastAPI(title="Cascade RecSys — Two-Stage Recommender", version="1.0.0", lifespan=lifespan)
     app.state.service = service
+    app.state.cfg = cfg
+
+    raw_origins = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[o.strip() for o in raw_origins.split(",") if o.strip()],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next):
@@ -130,6 +146,8 @@ def create_app(service: RecommenderService | None = None, cfg: dict | None = Non
                 if len(users) >= limit:
                     break
         return {"user_ids": users}
+
+    app.include_router(build_console_router(svc, lambda: app.state.cfg or load_config()))
 
     return app
 

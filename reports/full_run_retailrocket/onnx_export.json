@@ -1,0 +1,22 @@
+{
+  "user_tower_onnx_bytes": 38003913,
+  "item_tower_onnx_bytes": 38000494,
+  "user_tower_max_abs_diff": 1.7881393432617188e-07,
+  "item_tower_max_abs_diff": 1.1920928955078125e-07,
+  "parity_ok": true,
+  "n_iters": 300,
+  "pytorch_user_tower_cpu": {
+    "p50_ms": 0.8168000003934139,
+    "p95_ms": 1.4223799999854239,
+    "p99_ms": 1.770326999849203,
+    "mean_ms": 0.8960743333379165
+  },
+  "onnxruntime_user_tower_cpu": {
+    "p50_ms": 0.1328499997725885,
+    "p95_ms": 0.24815000028866055,
+    "p99_ms": 0.3657280001880278,
+    "mean_ms": 0.14817900000707596
+  },
+  "speedup_p50": 6.148287555826912,
+  "speedup_p95": 5.731936322106951
+}

@@ -88,3 +88,14 @@ def test_policy_memo_is_keyed_by_k():
     f = _memo(lambda u, k: calls.append((u, k)) or list(range(k)))
     assert len(f(1, 100)) == 100 and len(f(1, 10)) == 10      # regression: k=10 must not reuse the k=100 slate
     assert f(1, 10) == list(range(10)) and len(calls) == 2
+
+
+def test_drift_psi_detects_shift():
+    from evaluation.drift import psi, severity
+
+    rng = np.random.default_rng(7)
+    ref = rng.normal(0.0, 1.0, 5000)
+    same = rng.normal(0.0, 1.0, 5000)
+    shifted = rng.normal(1.2, 1.0, 5000)
+    assert psi(ref, same) < 0.05 and severity(psi(ref, same)) == "stable"
+    assert psi(ref, shifted) > 0.25 and severity(psi(ref, shifted)) == "major"

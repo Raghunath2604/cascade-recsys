@@ -52,7 +52,11 @@ class Ranker:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.kind == "sklearn":
             return self.model.predict_proba(X)[:, 1]
-        return self.model.predict(X)
+        # Single-threaded prediction avoids thread-pool oversubscription under concurrent asyncio.to_thread calls.
+        booster = getattr(self.model, "booster_", None)
+        if booster is not None:
+            return booster.predict(X, num_threads=1)
+        return self.model.predict(X, num_threads=1)
 
     def feature_importance(self) -> dict[str, float]:
         imp = getattr(self.model, "feature_importances_", None)

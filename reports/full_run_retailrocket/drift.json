@@ -1,0 +1,107 @@
+{
+  "windows": {
+    "tower": {
+      "n_events": 1083826,
+      "n_users": 266804,
+      "n_items": 132024,
+      "category_entropy_bits": 8.261838445804015,
+      "event_mix": {
+        "view": 0.952739646400806,
+        "addtocart": 0.03593288959666958,
+        "transaction": 0.011327464002524391
+      }
+    },
+    "ranker": {
+      "n_events": 327602,
+      "n_users": 96745,
+      "n_items": 69268,
+      "category_entropy_bits": 8.116192184364063,
+      "event_mix": {
+        "view": 0.9509984676528226,
+        "addtocart": 0.037545558329924726,
+        "transaction": 0.011455974017252643
+      }
+    },
+    "test": {
+      "n_events": 291158,
+      "n_users": 86826,
+      "n_items": 65957,
+      "category_entropy_bits": 8.236256234243433,
+      "event_mix": {
+        "view": 0.9493917391931529,
+        "addtocart": 0.038927317813695655,
+        "transaction": 0.011680942993151484
+      }
+    }
+  },
+  "new_item_rate_in_test_vs_tower": 0.29514683809148384,
+  "new_user_rate_in_test_vs_pre_T2": 0.7339621772280193,
+  "comparisons": {
+    "tower_vs_ranker": {
+      "user_events_log": {
+        "psi": 0.142540759040036,
+        "severity": "moderate",
+        "ks_stat": 0.11748836798012796,
+        "ks_p_value": 0.0,
+        "ref_mean": 1.3899935551991214,
+        "cur_mean": 1.2838196306816547
+      },
+      "item_events_log": {
+        "psi": 0.0597236107275096,
+        "severity": "stable",
+        "ks_stat": 0.08094514347908643,
+        "ks_p_value": 2.2037300794920882e-259,
+        "ref_mean": 1.5380241894874191,
+        "cur_mean": 1.3276169449728314
+      },
+      "price_tier": {
+        "psi": 0.009291791333352274,
+        "severity": "stable",
+        "ks_stat": 0.036715661278136635,
+        "ks_p_value": 4.457894732341673e-295,
+        "ref_mean": 5.697466198448828,
+        "cur_mean": 5.865257232861826
+      }
+    },
+    "tower_vs_test": {
+      "user_events_log": {
+        "psi": 0.11449912811468904,
+        "severity": "moderate",
+        "ks_stat": 0.0999915666747222,
+        "ks_p_value": 0.0,
+        "ref_mean": 1.3899935551991214,
+        "cur_mean": 1.279372079510991
+      },
+      "item_events_log": {
+        "psi": 0.08444160376505402,
+        "severity": "stable",
+        "ks_stat": 0.10105913295053481,
+        "ks_p_value": 0.0,
+        "ref_mean": 1.5380241894874191,
+        "cur_mean": 1.2913893273161172
+      },
+      "price_tier": {
+        "psi": 0.010684277223300405,
+        "severity": "stable",
+        "ks_stat": 0.023803063239277833,
+        "ks_p_value": 2.158610325778976e-113,
+        "ref_mean": 5.697466198448828,
+        "cur_mean": 5.712297103290997
+      }
+    }
+  },
+  "embedding_health": {
+    "available": true,
+    "n_vectors": 150159,
+    "dim": 64,
+    "norm_mean": 1.0,
+    "norm_std": 4.025306665766948e-08,
+    "cold_item_count": 103787,
+    "cold_item_share": 0.6911806818106141,
+    "cold_norm_mean": 1.0,
+    "warm_norm_mean": 1.0,
+    "random_pair_cosine_mean": 0.3610106408596039,
+    "random_pair_cosine_std": 0.17666345834732056,
+    "collapse_warning": false
+  }
+}

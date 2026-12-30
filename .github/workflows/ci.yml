@@ -25,12 +25,27 @@ jobs:
             --set ranker.type=lightgbm --set two_tower.epochs=2 --set two_tower.batch_size=256 \
             --set two_tower.extra_negatives=128 --set two_tower.val_users=200
 
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: web/package.json}
+      - name: Install, type-check, and build React console
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck
+          npm run build
+
   docker:
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, frontend]
     steps:
       - uses: actions/checkout@v4
       - name: Validate docker-compose.yml
-        run: docker compose --profile monitoring --profile train config --quiet
-      - name: Build production Docker image
-        run: docker build -t cascade-recsys:ci .
+        run: docker compose --profile monitoring --profile train --profile streamlit config --quiet
+      - name: Build production API + Web Docker images
+        run: |
+          docker build -t cascade-recsys:ci .
+          docker build -t cascade-recsys-web:ci ./web

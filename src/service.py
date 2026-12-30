@@ -72,6 +72,31 @@ class Metrics:
                       f"recsys_request_latency_ms_count {self.hist_inf}"]
         return "\n".join(lines) + "\n"
 
+    def snapshot(self) -> dict:
+        with self._lock:
+            counters = dict(self.counters)
+            lats = list(self.latencies)
+            buckets = [{"le": str(b), "count": int(self.hist[b])} for b in BUCKETS_MS]
+            buckets.append({"le": "+Inf", "count": int(self.hist_inf)})
+            total_ms = float(self.hist_sum)
+            total_count = int(self.hist_inf)
+        hits = counters.get("cache_hits", 0)
+        misses = counters.get("cache_misses", 0)
+        reqs = counters.get("requests", 0)
+        arr = np.asarray(lats, dtype=float) if lats else np.zeros(0, dtype=float)
+        return {
+            "counters": counters,
+            "cache_hit_ratio": float(hits / (hits + misses)) if (hits + misses) else 0.0,
+            "explore_slots_per_req": float(counters.get("explore_slots_served", 0) / reqs) if reqs else 0.0,
+            "latency_p50_ms": float(np.percentile(arr, 50)) if arr.size else 0.0,
+            "latency_p95_ms": float(np.percentile(arr, 95)) if arr.size else 0.0,
+            "latency_p99_ms": float(np.percentile(arr, 99)) if arr.size else 0.0,
+            "latency_mean_ms": float(np.mean(arr)) if arr.size else 0.0,
+            "latency_count": total_count,
+            "latency_sum_ms": total_ms,
+            "histogram": buckets,
+        }
+
 
 class RecommenderService:
     def __init__(self, cfg: dict, encoder, index, store: FeatureStore, ranker: Ranker, bandit: ThompsonBandit,

@@ -77,6 +77,31 @@ class BanditState:
                 for c in cats
             ]
 
+    def posterior_inputs_many(self, items, cats, a0: float, b0: float, shrink: float) -> tuple[list[tuple[int, int]], list[float]]:
+        with self._lock:
+            counts = [(self.imp.get(int(i), 0), self.clk.get(int(i), 0)) for i in items]
+            g = (self.glob["clk"] + a0) / (self.glob["imp"] + a0 + b0)
+            rates = [
+                (self.cat_clk.get(int(c), 0) + shrink * g) / (self.cat_imp.get(int(c), 0) + shrink)
+                if int(c) >= 0 else g
+                for c in cats
+            ]
+        return counts, rates
+
+    def overview(self, limit: int = 24) -> dict:
+        with self._lock:
+            top_i = sorted(self.imp.items(), key=lambda kv: (-self.clk.get(kv[0], 0), -kv[1]))[:limit]
+            top_c = sorted(self.cat_imp.items(), key=lambda kv: (-self.cat_clk.get(kv[0], 0), -kv[1]))[:limit]
+            return {
+                "glob": dict(self.glob),
+                "tracked_items": len(self.imp),
+                "tracked_categories": len(self.cat_imp),
+                "top_items": [{"item_id": int(i), "impressions": int(im), "clicks": int(self.clk.get(i, 0))}
+                              for i, im in top_i],
+                "top_categories": [{"category_id": int(c), "impressions": int(im), "clicks": int(self.cat_clk.get(c, 0))}
+                                   for c, im in top_c],
+            }
+
     def reset(self) -> None:
         with self._lock:
             for d in (self.imp, self.clk, self.cat_imp, self.cat_clk):
@@ -210,6 +235,63 @@ class RedisBanditState:
             log.warning("redis bandit cat_rates_many failed (%s); using local fallback", exc)
             return self._fallback.cat_rates_many(cats_i, a0, b0, shrink)
 
+    def posterior_inputs_many(self, items, cats, a0: float, b0: float, shrink: float) -> tuple[list[tuple[int, int]], list[float]]:
+        """Single-round-trip Redis pipeline fetching item counts + category/global rates together."""
+        i_fields = [str(int(i)) for i in items]
+        cats_i = [int(c) for c in cats]
+        uniq = sorted({c for c in cats_i if c >= 0})
+        if not i_fields:
+            return [], []
+        try:
+            pipe = self.client.pipeline(transaction=False)
+            pipe.hmget(self._k("imp"), i_fields)
+            pipe.hmget(self._k("clk"), i_fields)
+            pipe.hmget(self._k("glob"), ["imp", "clk"])
+            if uniq:
+                c_fields = [str(c) for c in uniq]
+                pipe.hmget(self._k("cat_imp"), c_fields)
+                pipe.hmget(self._k("cat_clk"), c_fields)
+            res = pipe.execute()
+            counts = [(int(im or 0), int(cl or 0)) for im, cl in zip(res[0], res[1])]
+            g_imp, g_clk = int(res[2][0] or 0), int(res[2][1] or 0)
+            g = (g_clk + a0) / (g_imp + a0 + b0)
+            cmap = {}
+            if uniq:
+                for c, ci, cc in zip(uniq, res[3], res[4]):
+                    cmap[c] = (int(cc or 0) + shrink * g) / (int(ci or 0) + shrink)
+            rates = [cmap.get(c, g) for c in cats_i]
+            return counts, rates
+        except Exception as exc:  # noqa: BLE001
+            if not self.fail_open:
+                raise
+            log.warning("redis bandit posterior_inputs_many failed (%s); using local fallback", exc)
+            return self._fallback.posterior_inputs_many(items, cats_i, a0, b0, shrink)
+
+    def overview(self, limit: int = 24) -> dict:
+        try:
+            pipe = self.client.pipeline(transaction=False)
+            for n in ("imp", "clk", "cat_imp", "cat_clk", "glob"):
+                pipe.hgetall(self._k(n))
+            imp_raw, clk_raw, ci_raw, cc_raw, glob_raw = pipe.execute()
+            imp = {int(k): int(v) for k, v in imp_raw.items()}
+            clk = {int(k): int(v) for k, v in clk_raw.items()}
+            ci = {int(k): int(v) for k, v in ci_raw.items()}
+            cc = {int(k): int(v) for k, v in cc_raw.items()}
+            top_i = sorted(imp.items(), key=lambda kv: (-clk.get(kv[0], 0), -kv[1]))[:limit]
+            top_c = sorted(ci.items(), key=lambda kv: (-cc.get(kv[0], 0), -kv[1]))[:limit]
+            return {
+                "glob": {"imp": int(glob_raw.get("imp", 0)), "clk": int(glob_raw.get("clk", 0))},
+                "tracked_items": len(imp),
+                "tracked_categories": len(ci),
+                "top_items": [{"item_id": i, "impressions": im, "clicks": clk.get(i, 0)} for i, im in top_i],
+                "top_categories": [{"category_id": c, "impressions": im, "clicks": cc.get(c, 0)} for c, im in top_c],
+            }
+        except Exception as exc:  # noqa: BLE001
+            if not self.fail_open:
+                raise
+            log.warning("redis bandit overview failed (%s); using local fallback", exc)
+            return self._fallback.overview(limit)
+
     def reset(self) -> None:
         try:
             self.client.delete(*(self._k(n) for n in ("imp", "clk", "cat_imp", "cat_clk", "glob")))
@@ -291,8 +373,7 @@ class ThompsonBandit:
         return self.kappa * m + clk, self.kappa * (1.0 - m) + max(imp - clk, 0)
 
     def sample(self, items, cats) -> np.ndarray:
-        counts = self.state.get_many(items)
-        rates = self.state.cat_rates_many(cats, self.a0, self.b0, self.shrink)
+        counts, rates = self.state.posterior_inputs_many(items, cats, self.a0, self.b0, self.shrink)
         ab = np.empty((len(counts), 2), dtype=float)
         for idx, ((imp, clk), m) in enumerate(zip(counts, rates)):
             c = min(clk, imp) if imp else clk
