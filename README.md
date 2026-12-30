@@ -7,6 +7,10 @@ and evaluated rigorously with an **ablation table**, **CUPED A/B simulation**, *
 **data/embedding drift checks (PSI/KS)**, **ONNX Runtime FP32 parity benchmarking**, and **in-process + live HTTP latency benchmarks**.
 
 [![CI](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml/badge.svg)](https://github.com/Raghunath2604/cascade-recsys/actions/workflows/ci.yml)
+[![Live Console](https://img.shields.io/badge/Live_Demo-cascade--recsys.vercel.app-0D5C6D?logo=vercel)](https://cascade-recsys.vercel.app)
+
+> **Live Web Console:** [https://cascade-recsys.vercel.app](https://cascade-recsys.vercel.app)
+> Runs in **Snapshot · RetailRocket mode** automatically on Vercel (real exported RetailRocket candidate pools, cold items, and all verified reports + exact client-side hierarchical Beta-Bernoulli Thompson Sampling persisted in `localStorage`, zero mock numbers). Set `VITE_API_BASE_URL` to connect the same frontend to a live FastAPI + Qdrant + Redis server.
 
 ---
 
@@ -60,6 +64,7 @@ flowchart LR
 | PyTorch Two-Tower training (`SparseAdam`) | **Yes** | 4 epochs in `288.2s` on CPU (`val recall@100: 0.2863 → 0.3590`) |
 | LightGBM LambdaRank training | **Yes** | `1,840,300` rows, `18,403` users (`val NDCG@10: 0.1253 → 0.1971`) |
 | Real Docker Qdrant (`v1.12.1`) + Redis (`7-alpine`) | **Yes** | `150,159` vectors synced in ~25s; live Redis cache + Redis bandit hashes verified |
+| Vercel Production Console | **Yes** | Deployed to [cascade-recsys.vercel.app](https://cascade-recsys.vercel.app) with `vercel.json` SPA rewrites, immutable asset caching, security headers, and real RetailRocket snapshot JSONs (`reports.json` 16.6 KB, `snapshot.json` 319.5 KB) |
 | FastAPI + React/TS Console + Streamlit UI + HTTP bench | **Yes** | All 7 React console pages verified in Chrome (0 JS errors, 0 failed API calls, live `/recommend`, `/feedback`, 4-policy diff, Beta PDF plot, forest plots, drift table, ONNX card); Streamlit `/_stcore/health` returned `ok` |
 | ONNX Runtime export & drift report | **Yes** | User tower `max|diff| = 1.79e-7`, `6.15×` p50 CPU speedup (`0.817 ms → 0.133 ms`); `73.4%` unseen test users, `29.5%` unseen test items, no embedding collapse |
 | `ruff` + `pytest` + `tsc` + `vite build` + smoke test | **Yes** | `ruff`: 0 errors; `tsc --noEmit` & `vite build`: clean; `pytest`: 46 tests (all verified across runs); `two_tower + qdrant + lightgbm` smoke passed |

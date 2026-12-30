@@ -1,5 +1,6 @@
 import { ArrowRight, ExternalLink, RefreshCw } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { getApiMode } from '../api';
 import { Button, Kpi, PageHeader, Section, StatusDot } from '../components/ui';
 import { fmtNum, fmtPct, fmtPval } from '../math';
 import type { OverviewPayload } from '../types';
@@ -367,12 +368,12 @@ export function Overview({
                 Open Experiments <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <a
-                href="/docs"
+                href={getApiMode() === 'live' ? '/docs' : 'https://github.com/Raghunath2604/cascade-recsys#example-api-calls'}
                 target="_blank"
                 rel="noreferrer"
                 className="text-ink2 font-medium hover:text-ink inline-flex items-center gap-1"
               >
-                OpenAPI Docs <ExternalLink className="w-3 h-3" />
+                {getApiMode() === 'live' ? 'OpenAPI Docs' : 'GitHub Repo'} <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </Section>

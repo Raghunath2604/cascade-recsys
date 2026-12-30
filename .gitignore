@@ -6,6 +6,8 @@ __pycache__/
 web/node_modules/
 web/dist/
 web/*.tsbuildinfo
+.vercel
+web/.vercel
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*

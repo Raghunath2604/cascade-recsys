@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from './api';
+import { api, getApiMode } from './api';
 import { BrandMark, ErrorBanner, LoadingBlock, StatusDot } from './components/ui';
 import { Evaluation } from './pages/Evaluation';
 import { Experiments } from './pages/Experiments';
@@ -48,6 +48,15 @@ export default function App() {
   }, [loadData]);
 
   const healthy = overview?.health?.status === 'ok';
+  const mode = getApiMode();
+  const modeLabel =
+    mode === 'live'
+      ? 'Live API'
+      : mode === 'snapshot'
+        ? 'Snapshot · RetailRocket'
+        : error
+          ? 'Disconnected'
+          : 'Connecting';
 
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
@@ -85,8 +94,8 @@ export default function App() {
 
         <div className="ml-auto hidden sm:flex items-center gap-3 shrink-0">
           <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel text-[12.5px] font-semibold text-ink2">
-            <StatusDot tone={healthy ? 'ok' : error ? 'bad' : 'warn'} />
-            {healthy ? 'Live API' : error ? 'Disconnected' : 'Connecting'}
+            <StatusDot tone={healthy ? (mode === 'snapshot' ? 'warn' : 'ok') : error ? 'bad' : 'warn'} />
+            {modeLabel}
           </span>
           {overview?.health?.model_version && (
             <span className="text-[12.5px] font-mono text-ink3 hidden xl:inline">
