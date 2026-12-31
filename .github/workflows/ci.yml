@@ -3,6 +3,7 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       matrix: {python: ["3.11"]}
     steps:
@@ -19,7 +20,7 @@ jobs:
         run: pytest -q
       - name: Smoke test (lite stack, synthetic data)
         run: python -m src.cli smoke
-      - name: Smoke test (full stack: two-tower + Qdrant local + LightGBM)
+      - name: "Smoke test (full stack: two-tower + Qdrant local + LightGBM)"
         run: |
           python -m src.cli smoke --set retrieval.type=two_tower --set retrieval.serving_backend=qdrant \
             --set ranker.type=lightgbm --set two_tower.epochs=2 --set two_tower.batch_size=256 \
@@ -30,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: "22", cache: npm, cache-dependency-path: web/package.json}
+        with: {node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json}
       - name: Install, type-check, and build React console
         working-directory: web
         run: |

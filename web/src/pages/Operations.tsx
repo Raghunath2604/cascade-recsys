@@ -247,9 +247,10 @@ export function Operations({ reports }: { reports: AllReportsPayload }) {
               upgrade to contextual LinUCB / position-debiased updates.
             </div>
             <div>
-              <div className="font-bold text-ink mb-1">4. Experimentation</div>
-              Plug in interference-aware cluster designs, group-sequential O’Brien-Fleming / mSPRT peeking guardrails,
-              and multi-metric Holm/BH corrections.
+              <div className="font-bold text-ink mb-1">4. Experimentation (Interfex)</div>
+              Already powered by <span className="font-mono">interfex</span> (CUPED, cluster ICC/DEFF, O’Brien-Fleming /
+              mSPRT monitoring, BH/Holm/Bonferroni). Next step at 100×: stream live exposure logs from Kafka into
+              warehouse-backed switchback & geo-holdout pipelines.
             </div>
           </div>
         </Section>
